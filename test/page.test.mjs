@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // The page promises one dot for each call, so no move may lose one, double one, or leave it short of its place.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -92,4 +93,10 @@ test("the tree holds still for a mouse on a bead, and a mouse that passes by har
   const p = tree(3000, box, [40, 9].map((m) => ({ name: "one", l: pieces(m) })), 4), q = p.spots[12], toy = p.toy({ sound: { start() {}, play() {} }, dots: { wake() {} } }); for (let i = 0; i < 30; i++) p.step(1 / 60, p, {});
   const from = [q.x, q.y]; for (let i = 0; i < 10; i++) { toy.brush(from[0] - 500 + i * 50, from[1], from[0] - 450 + i * 50, from[1]); p.step(1 / 60, p, {}); } assert.ok(Math.hypot(q.x - from[0], q.y - from[1]) < 24, "it is still under the mouse");
   const D = { pointer: { x: q.x, y: q.y } }; for (let i = 0; i < 12; i++) p.step(1 / 60, p, D); const at = [q.x, q.y]; for (let i = 0; i < 120; i++) p.step(1 / 60, p, D); assert.ok(Math.hypot(q.x - at[0], q.y - at[1]) < 0.5, "it holds still");
+});
+
+test("the color stays when an app clears the page's own background, and the way to full screen is an icon", () => {
+  for (const page of ["app", "wrapped"]) { const css = readFileSync(new URL(`../plugin/assets/${page}.html`, import.meta.url), "utf8"), layer = css.match(/body::?before\s*\{([^}]*)\}/)?.[1] ?? "", label = css.match(/\.full span\s*\{([^}]*)\}/g) ?? [];
+    for (const x of [/position:\s*fixed/, /inset:\s*0/, /z-index:\s*-1/, /background:\s*var\(--ground\)/]) assert.match(layer, x, page);
+    assert.equal(label.length, 1, page); assert.match(label[0], /clip-path/, page); }
 });

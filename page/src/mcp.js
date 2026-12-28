@@ -4,7 +4,7 @@ import { el, mount } from "./app.js";
 import { live } from "./live.js";
 import { crowd } from "./versus.js";
 
-const root = document.getElementById("app"), app = new App({ name: "MCP Wrapped", version: "1.0.3" }, { availableDisplayModes: ["inline", "fullscreen"] }, { autoResize: false });
+const root = document.getElementById("app"), app = new App({ name: "MCP Wrapped", version: "1.0.4" }, { availableDisplayModes: ["inline", "fullscreen"] }, { autoResize: false });
 let year, at = null, begun = false;
 const call = (name, args = {}) => app.callServerTool({ name, arguments: { ...(year && { year }), ...args } });
 
@@ -56,7 +56,7 @@ let mode = "inline"; const other = () => (mode === "fullscreen" ? "inline" : "fu
 const height = () => Math.min(innerWidth < 560 ? 640 : 560, app.getHostContext()?.containerDimensions?.maxHeight ?? Infinity);
 const turn = async () => { if (!can(other())) return; try { be((await app.requestDisplayMode({ mode: other() })).mode); } catch {} };
 const full = el("button", { type: "button", class: "small full", hidden: true, onclick: turn }), label = el("span"); full.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path/></svg>'; full.append(label); const arrows = full.querySelector("path"); if (!window.FILM) document.body.append(full);
-const be = (to) => { const was = mode; if (to) mode = to; document.documentElement.classList.toggle("fullscreen", mode === "fullscreen"); arrows.setAttribute("d", mode === "fullscreen" ? "M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" : "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"); label.textContent = mode === "fullscreen" ? "Leave full screen" : "Full screen"; full.hidden = !can(other()); if (was === "fullscreen" && mode === "inline") tall(); };
+const be = (to) => { const was = mode; if (to) mode = to; document.documentElement.classList.toggle("fullscreen", mode === "fullscreen"); arrows.setAttribute("d", mode === "fullscreen" ? "M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" : "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"); full.title = label.textContent = mode === "fullscreen" ? "Leave full screen" : "Full screen"; full.hidden = !can(other()); if (was === "fullscreen" && mode === "inline") tall(); };
 const fit = (c) => { be(c?.displayMode); const i = c?.safeAreaInsets, html = document.documentElement; html.classList.toggle("inset", Boolean(i && (i.top || i.right || i.bottom || i.left))); if (i) for (const k of ["top", "right", "bottom", "left"]) html.style.setProperty(`--in-${k}`, `${i[k] ?? 0}px`); };
 // Escape first closes what is open on the page, and only then leaves full screen.
 if (!window.FILM) addEventListener("keydown", (e) => { if (e.key === "Escape" && mode === "fullscreen" && !document.querySelector("dialog[open], .screen.open, .request, .opened")) turn(); }, { capture: true });

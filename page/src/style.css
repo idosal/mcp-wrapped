@@ -6,6 +6,8 @@
 ::selection { background: var(--text); color: var(--ground); }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 body { min-height: 100svh; overflow-x: hidden; }
+/* The color is on a layer of its own as well: some apps clear the background of a page they show. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--ground); pointer-events: none; }
 .dots, .ground { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; } .ground { z-index: 0; }
 .chapter { position: relative; color: var(--text); min-height: 100svh; padding: clamp(28px, 6vh, 72px) var(--edge); display: grid; gap: clamp(20px, 3vw, 56px); scroll-snap-align: start; scroll-snap-stop: always; overflow-x: clip; -webkit-tap-highlight-color: transparent; transition: --ground .4s, --text .4s; }
 /* Words leave fast, and come in once the new color is behind them. */
@@ -43,6 +45,8 @@ h1, h2 { font-weight: 900; font-stretch: 125%; font-size: clamp(36px, 5vw, 84px)
 .mute { position: fixed; right: var(--edge); bottom: 24px; z-index: 6; } .mute svg, .steps { display: none; } .stories .rest { right: calc(var(--edge) + 58px); } @media (min-width: 601px) { .speaker .mute { right: calc(var(--edge) + 1px); bottom: 70px; width: 38px; height: 38px; padding: 8px; border: 0; border-radius: 50%; background: var(--ground); color: var(--text); } .speaker .mute:hover { background: var(--text); color: var(--ground); } .speaker:not(.stories) .mute { bottom: 20px; } .speaker:has(#reading) .mute { bottom: 70px; } .speaker:not(.stories) .has-bar .mute { bottom: calc(var(--bar, 102px) + 14px); } .speaker .mute svg { display: block; width: 22px; height: 22px; } .speaker .mute span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .stories .has-bar .mute { bottom: calc(var(--bar, 102px) + 62px); } }
 .onto { position: fixed; right: calc(var(--edge) - 6px); bottom: 16px; z-index: 6; width: 52px; height: 52px; padding: 0; border: 0; display: grid; place-items: center; } .onto, .onto:hover { background: none; color: var(--text); } .onto svg { width: 46px; height: 46px; } .onto .clear { fill: var(--ground); stroke: var(--ground); stroke-width: 5.5; } .onto .tip-down { stroke-width: 3.6; stroke-linejoin: miter; }
 .onto .run { stroke-width: 1.6; stroke-dasharray: 1 1.1; stroke-dashoffset: calc(1 - var(--part, 0)); opacity: 0; transition: opacity .3s; } .onto.going .run { opacity: 1; transition: stroke-dashoffset .27s linear, opacity .3s; } @media (hover: hover) { .onto:hover .tip-down { stroke-width: 4.6; } } .has-bar .onto { bottom: calc(var(--bar, 102px) + 8px); }
+/* The last slide has no arrow, so the speaker takes its place and leaves the card alone. */
+@media (min-width: 601px) { .stories body:not(.has-bar):has(#card.on) .mute { bottom: 12px; } }
 /* On the sand the arrow is cut out of it. */
 body:has(#extras.on) .onto { color: var(--ground); } body:has(#extras.on) .onto .clear { fill: var(--dot); stroke: var(--dot); }
 .stories:not(.film) #cover .copy .hint { padding-right: 44px; } @media (min-width: 821px) { .stories:not(.film) #cover .copy > :last-child, #reading .copy > :last-child { padding-right: 48px; } .stories:not(.film) #cover .copy .hint { padding-right: 0; } } @media (min-width: 601px) { .stories:not(.film) #river { padding-bottom: 76px; } } @media (max-width: 340px) { .stories:not(.film) #maker .stage { margin-bottom: 40px; } }
@@ -183,11 +187,16 @@ a { color: inherit; text-underline-offset: .2em; }
 @media (max-width: 820px) { #cover.home .get { margin-top: 1.4em; } #cover.home .stage { min-height: 44svh; } .has-bar .chapter { padding-bottom: calc(var(--bar, 150px) + 16px); } .has-bar #cover .stage { min-height: 0; } .has-back .chapter { padding-bottom: 76px; } .has-back #cover .stage { min-height: 0; } .bar { padding-block: 12px; font-size: 15px; } .bar .first { order: -1; } }
 @media (min-width: 601px) and (max-width: 820px) { #cover.home .stage { min-height: 130px; } }
 
-.full { position: fixed; right: calc(14px + var(--in-right, 0px)); top: calc(14px + var(--in-top, 0px)); z-index: 6; } .full svg { display: none; } .said { font-size: .9em; } .said:not([hidden]) + .hint { display: none; }
+.full, .full:hover { position: fixed; z-index: 6; top: calc(4px + var(--in-top, 0px)); right: calc(var(--edge) - 10px + var(--in-right, 0px)); width: 36px; height: 36px; padding: 8px; border: 0; background: none; color: var(--text); } .full svg { display: block; width: 20px; height: 20px; } .full span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.said { font-size: .9em; } .said:not([hidden]) + .hint { display: none; }
 @media (max-width: 600px) {
-  .full, .full:hover { top: calc(4px + var(--in-top, 0px)); right: calc(var(--edge) - 10px + var(--in-right, 0px)); width: 36px; height: 36px; padding: 8px; border: 0; background: none; color: var(--text); } .full svg { display: block; width: 20px; height: 20px; } .full span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   body:has(.full:not([hidden])) .chapter { padding-top: calc(clamp(16px, 3.4svh, 28px) + 16px); } .row:has(> :nth-child(4)) :is(button, .button) { font-size: .9em; padding: .5em .95em; } .row:has(> :nth-child(4)) { gap: 8px; }
 }
+/* Room above the words for the icon, taken from the picture under them. */
+@media (min-width: 601px) and (max-width: 820px), (min-width: 601px) and (max-height: 820px) { body:has(.full:not([hidden])) .chapter { padding-top: 36px; } }
+@media (min-width: 601px) and (max-width: 820px) { .chapter:is(#total, #apps, #servers, #clock, #maker) .stage { min-height: 24svh; } #features .stage { min-height: min(36svh, 310px); } }
+@media (min-width: 601px) and (max-width: 820px) and (max-height: 900px) { .card { width: 330px; } }
+@media (min-width: 821px) and (max-height: 640px) { #maker h2 { font-size: 34px; } #maker .copy p { font-size: 15.5px; line-height: 1.38; } #maker .many li { padding: .06em 0; } .card { width: min(100%, 330px); } }
 @media (max-width: 600px) and (pointer: coarse) { .stories .full, .stories .full:hover { top: calc(max(12px, env(safe-area-inset-top)) - 16px + var(--in-top, 0px)); right: calc(var(--edge) + 21px); } .stories body:has(.full:not([hidden])) .steps { right: calc(var(--edge) + 62px); } }
 /* Room for what the app around the page lays over its edges. The dots still fill all of it. */
 .inset .chapter { border: solid transparent; border-width: var(--in-top) var(--in-right) var(--in-bottom) var(--in-left); } .inset .marks { inset: calc(var(--in-top) * -1) calc(var(--in-right) * -1) calc(var(--in-bottom) * -1) calc(var(--in-left) * -1); } .inset :is(.screen, .front) { margin: calc(var(--in-top) * -1) 0 0 calc(var(--in-left) * -1); }

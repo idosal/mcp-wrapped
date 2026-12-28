@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mcp-wrapped",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Your year in MCP: a page made from the agent transcripts on your own computer, with a link to share if you want one",
   "author": {
     "name": "Ido Salomon",
