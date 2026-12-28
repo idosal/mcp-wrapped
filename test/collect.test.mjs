@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scan, summarize, toShare } from "../plugin/scripts/collect.mjs";
@@ -30,6 +30,15 @@ test("the shared version has no private names, tools or paths, and passes the si
   const share = toShare(s), text = JSON.stringify(share);
   assert.doesNotMatch(text, /SECRET|acme|payroll|salary|search_issues|browser_click|someone/i);
   assert.ok(share.servers.some((x) => x.s === null)); assert.deepEqual(check(share), { ok: true, share });
+});
+test("a history that is kept somewhere else, with a link to it, is read too", async () => {
+  const away = mkdtempSync(join(tmpdir(), "mcp-wrapped-link-")); try {
+    mkdirSync(join(away, ".claude")); symlinkSync(join(home, ".claude", "projects"), join(away, ".claude", "projects"), "junction");
+    const linked = summarize(await scan({ since: new Date(2026, 0, 1).getTime(), env: {}, home: away, threads: 1 }), 2026); assert.equal(linked.calls, s.agents.find((x) => x.a === "claude-code").n);
+  } finally { rmSync(away, { recursive: true, force: true }); }
+});
+test("the page is as strict in a browser as it is in a chat, so what works in one works in the other", () => {
+  const at = (f) => readFileSync(new URL(`../plugin/assets/${f}`, import.meta.url), "utf8"); assert.match(at("app.html"), /<script type="module">/); assert.match(at("wrapped.html"), /<script>"use strict";/);
 });
 test("an empty year has no calls", async () => { const e = summarize(found, 2024); assert.equal(e.calls, 0); assert.deepEqual(e.days, []); assert.equal((await scan({ env: {}, home: "/nonexistent" })).calls.length, 0); });
 

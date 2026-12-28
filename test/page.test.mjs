@@ -55,6 +55,15 @@ test("while it reads, the year is written from left to right, and a dot that is 
   const first = fill.set(0.25); assert.equal(first.length, 100); const then = fill.set(0.5); assert.equal(then.length, 100); assert.equal(new Set([...first, ...then]).size, 200); const key = p.key ?? p.x; assert.ok(Math.max(...first.map((i) => key[i])) <= Math.min(...then.map((i) => key[i]))); assert.equal(spot.s.filter((x) => x === 1).length, 200);
   assert.deepEqual(fill.set(0.3), [], "it never empties"); assert.equal(fill.place(L.disc(n, { ...box, w: box.w / 2 })).s.filter((x) => x === 1).length, 200, "another size keeps as many"); fill.set(1); assert.ok(fill.s.every((x) => x === 1));
 });
+const { grasp, ring } = await import("../page/src/app.js"), { SETS } = await import("../page/src/story.js");
+test("each set of colors has its own notes, and the first slide sounds the same while it loads", () => {
+  const heard = SETS.map((name) => { const notes = []; ring({ play: (f, loud, voice) => notes.push([f, voice]) }, name, (fn) => fn()); return notes; });
+  assert.ok(heard.every((n) => n.length === 3 && n.every(([f, voice]) => f > 0 && voice === "chime"))); assert.equal(new Set(heard.map(String)).size, SETS.length);
+});
+test("more dots in the hand sound higher, the same number stays quiet, and letting go rings once", () => {
+  const notes = [], fist = grasp({ play: (f) => notes.push(f) }, 1000); fist.release(); assert.equal(notes.length, 0, "an empty hand is silent");
+  fist.more(10); fist.more(10); assert.equal(notes.length, 1); fist.more(400); assert.ok(notes[1] > notes[0]); fist.release(); assert.equal(notes.length, 5); fist.release(); assert.equal(notes.length, 5);
+});
 test("the time left is said loosely, and not too soon", () => { assert.equal(left(1, 100, 9000), ""); assert.equal(left(50, 100, 1000), ""); assert.equal(left(50, 100, 25000), "About 30 seconds to go."); assert.equal(left(20, 100, 60000), "About 4 minutes to go."); assert.equal(left(95, 100, 60000), "Almost there."); });
 test("each stretch of the river keeps as many dots as it had calls, however long it runs", () => {
   const n = 6000, p = currents(L.river(n, box, { rows: [{ n: [300, 100, 500] }, { n: [100, 400, 200] }], rest: [50, 50, 50], lead: [0, 1, 0] }), n), slot = box.w / 3, held = () => { const c = [0, 0, 0]; for (let i = 0; i < n; i++) if (p.band[i] === 0) c[Math.min(2, Math.floor((p.x[i] - box.x) / slot))]++; return c.map((v) => v / n); }, first = held();

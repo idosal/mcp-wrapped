@@ -40,12 +40,14 @@ test("the file for Claude Desktop has everything the server needs", async () => 
   const z = bundle(root), files = open(z), m = JSON.parse(files.get("manifest.json")), dir = mkdtempSync(join(tmpdir(), "mcp-wrapped-bundle-")); assert.deepEqual(bundle(root), z, "the same files make the same zip");
   for (const [name, data] of files) { const to = join(dir, name); mkdirSync(dirname(to), { recursive: true }); writeFileSync(to, data); }
   const { command, args } = m.server.mcp_config; assert.equal(command, "node"); assert.equal(m.name, "mcp-wrapped"); assert.ok(files.has(m.icon) && files.has(m.server.entry_point) && files.has("scripts/scan-worker.mjs") && files.has("scripts/maintainers.json"));
-  const p = spawn(process.execPath, args.map((a) => a.replace("${__dirname}", dir)), { env: { ...process.env, HOME: dir, USERPROFILE: dir, MCP_WRAPPED_SITE: "none" }, stdio: ["pipe", "pipe", "ignore"] });
+  const p = spawn(process.execPath, args.map((a) => a.replace("${__dirname}", dir)), { env: { ...process.env, HOME: dir, USERPROFILE: dir, MCP_WRAPPED_SITE: "http://127.0.0.1:9" }, stdio: ["pipe", "pipe", "ignore"] });
+  let listed = false;
   try {
     const say = (o) => p.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...o }) + "\n"); say({ id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } });
     for await (const line of createInterface({ input: p.stdout })) {
       const r = JSON.parse(line); if (r.id === 1) { assert.equal(r.result.serverInfo.version, m.version); say({ method: "notifications/initialized" }); say({ id: 2, method: "tools/list" }); }
-      if (r.id === 2) { const names = r.result.tools.filter((t) => t._meta?.ui?.visibility?.includes("model") ?? true).map((t) => t.name); for (const t of m.tools) assert.ok(names.includes(t.name), t.name); assert.equal(m.tools.length, names.length, names.join()); break; }
+      if (r.id === 2) { const names = r.result.tools.filter((t) => t._meta?.ui?.visibility?.includes("model") ?? true).map((t) => t.name); for (const t of m.tools) assert.ok(names.includes(t.name), t.name); assert.equal(m.tools.length, names.length, names.join()); listed = true; break; }
     }
   } finally { p.kill(); await new Promise((ok) => p.once("exit", ok)); rmSync(dir, { recursive: true, force: true }); }
+  assert.ok(listed, "the server started and listed its tools");
 });

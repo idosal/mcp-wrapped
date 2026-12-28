@@ -9,6 +9,8 @@ import { dirname, join, resolve } from "node:path";
 import { ACTIONS, BUILT_IN, FEATURES, actionOf, bridged, resolveServer } from "./catalog.mjs";
 import { SIGN_IN, settingsSignIns } from "./signin.mjs";
 
+/** Whether it is a folder, or a link to one. Some people keep their history on another disk. */
+const folder = (dir, e) => { if (!e.isSymbolicLink()) return e.isDirectory(); try { return statSync(join(dir, e.name)).isDirectory(); } catch { return false; } };
 // Files under dir that match a pattern like "projects/**/*.jsonl": * is one name, ** is any number of folders.
 function find(dir, pattern, out = []) {
   const [head, ...rest] = pattern.split("/");
@@ -18,7 +20,7 @@ function find(dir, pattern, out = []) {
   } else if (head.includes("*")) {
     const re = new RegExp("^" + head.replace(/[.]/g, "\\.").replace(/[*]/g, ".*") + "$");
     let entries = []; try { entries = readdirSync(dir, { withFileTypes: true }); } catch {}
-    for (const e of entries) if (re.test(e.name)) { if (rest.length) { if (e.isDirectory()) find(join(dir, e.name), rest.join("/"), out); } else if (e.isFile()) add(join(dir, e.name), out); }
+    for (const e of entries) if (re.test(e.name)) { if (rest.length) { if (folder(dir, e)) find(join(dir, e.name), rest.join("/"), out); } else if (e.isFile()) add(join(dir, e.name), out); }
   } else if (rest.length) find(join(dir, head), rest.join("/"), out);
   else add(join(dir, head), out);
   return out;

@@ -12,14 +12,14 @@ const local = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta 
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src blob: data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#ff5a1f"><title>MCP Wrapped</title>
 <style>${css.replace("/mona-sans.woff2", `data:font/woff2;base64,${font.toString("base64")}`)}</style></head>
-<body><main id="app"></main><script id="data" type="application/json">/*DATA*/</script><script>${(await js("local.js")).replaceAll("</script", "<\\/script")}</script></body></html>`;
+<body><main id="app"></main><script id="data" type="application/json">/*DATA*/</script><script>"use strict";${(await js("local.js")).replaceAll("</script", "<\\/script")}</script></body></html>`;
 mkdirSync(at("../plugin/assets"), { recursive: true }); writeFileSync(at("../plugin/assets/wrapped.html"), local);
 
 // The page as an MCP App, and the server that brings it, with the MCP packages built in so that the plugin needs no install.
 const script = (code) => code.replaceAll("</script", "<\\/script");
 writeFileSync(at("../plugin/assets/app.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MCP Wrapped</title><style>${css.replace(/@font-face\s*{[^}]*}/, "")}</style></head>
 <body><main id="app"></main><script>window.FONT="${font.toString("base64")}"</script><script type="module">${script(await js("mcp.js", "esm"))}</script></body></html>`);
-await build({ entryPoints: [at("server/server.js")], outfile: at("../plugin/scripts/server.mjs"), bundle: true, minify: true, platform: "node", format: "esm", target: "node18", external: ["./make.mjs"], charset: "utf8", legalComments: "none", banner: { js: "// Built from page/server/server.js by npm run build." } });
+await build({ entryPoints: [at("server/server.js")], outfile: at("../plugin/scripts/server.mjs"), bundle: true, minify: true, platform: "node", format: "esm", target: "node18", define: { VERSION: JSON.stringify(JSON.parse(readFileSync(at("../package.json"), "utf8")).version) }, external: ["./make.mjs"], charset: "utf8", legalComments: "none", banner: { js: "// Built from page/server/server.js by npm run build." } });
 
 // The icon, as the plugin directories want it.
 const { Resvg, initWasm } = await import("@resvg/resvg-wasm");

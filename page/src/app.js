@@ -75,7 +75,7 @@ export const opening = (ch, card) => ({
 });
 
 /** Puts the page together. from: the dots on screen, when there are some already. */
-export function mount(data, root = document.getElementById("app"), from) {
+export function mount(data, root = document.getElementById("app"), from, { worn, sound } = {}) {
   const s = data.share, who = names(data), apps = data.apps ?? data.local?.agents ?? [], local = data.mode === "local", filmed = data.mode === "film", mine = filmed && data.mine, { per, n } = dotCount(s), spelled = n >= 250;
   const dotIs = s.calls === 1 ? "This dot is the one." : per === 1 ? "Every dot is one of them." : `Every dot is ${per} of them.`;
   const timed = s.hours.reduce((a, b) => a + b, 0), span = period(s);
@@ -276,8 +276,8 @@ export function mount(data, root = document.getElementById("app"), from) {
     const ch = chapter("card", copy, card); ch.node.classList.add("last");
     add({ ...ch, colors: skins.worn, stage: card.querySelector(".card-disc") }, (box) => ({ ...L.emblem(n, box, Math.round(who.servers[0].n / per)), toy: skins.toy }), opening(ch, card));
   }
-  const over = new AbortController(), page = run(chapters, n, root, from, over.signal, { inHand: (held) => T.inHand(held, n, per, s.calls), stories: true, alone: data.mode !== "preview" && !filmed, film: filmed, wear: data.wear, written: spelled && from?.word === span.big }); late.bring?.(data);
-  return { chapters, dots: page.dots, apps: (all) => late.bring?.(all), at: page.at, go: page.go, turn: page.turn, leave: (id) => chapters.find((c) => c.id === id).node.classList.add("leaving"), sound: page.sound, close() { page.quiet(); over.abort(); page.dots.stop(); late.end?.(); for (const c of chapters) c.node.remove(); } };
+  const over = new AbortController(), page = run(chapters, n, root, from, over.signal, { inHand: (held) => T.inHand(held, n, per, s.calls), stories: true, alone: data.mode !== "preview" && !filmed, film: filmed, wear: data.wear ?? worn, sound, written: spelled && from?.word === span.big }); late.bring?.(data);
+  return { chapters, dots: page.dots, apps: (all) => late.bring?.(all), at: page.at, go: page.go, turn: page.turn, leave: (id) => chapters.find((c) => c.id === id).node.classList.add("leaving"), sound: page.sound, wear: page.wear, close() { page.quiet(); over.abort(); page.dots.stop(); late.end?.(); for (const c of chapters) c.node.remove(); } };
 }
 
 /** The page that run started, with a way to take it down again. */
@@ -286,32 +286,44 @@ export const closing = (page, chapters, over) => ({ ...page, close() { page.quie
 export const encode = (s) => btoa(JSON.stringify(s)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 export const decode = (t) => JSON.parse(atob(t.replace(/-/g, "+").replace(/_/g, "/")));
 
-/** Follows the scroll position, and gives the dots the layout of the chapter in view. inHand says how many calls a number of dots stands for. With stories, a click changes the colors, and there is sound. */
 /** Where the numbers on your own page come from, and where they go. */
 export const made = ({ host, replays }) => `Made on this computer from your own agent transcripts. ${host ? (host.told ? "This chat gets a short summary of the numbers." : "Nothing of it goes into this chat.") : replays?.some((x) => x.from.length) ? "Your numbers stay here, and it loads nothing unless you open an app that has to." : "It works offline, and your numbers stay here."}`;
 
-export function run(chapters, n, root, from, signal, { inHand = (held) => [num(held), held === 1 ? "dot" : "dots"], stories = false, lively = stories, alone = false, film = false, wear: had = {}, written = false } = {}) {
-  const canvas = el("canvas", { class: "dots", "aria-hidden": "true" }), ground = el("canvas", { class: "ground", "aria-hidden": "true" }); root.before(ground, canvas);
-  const dots = new Dots(canvas, ground, n, from), tip = el("span", { class: "mark plate tip", role: "status" }); let active = null, layout = null, toy = null, pinned = false;
-  const sound = new Sound(), says = el("span"), mute = el("button", { type: "button", class: "small mute", hidden: true, onclick: () => { toy?.stop?.(); sound.mute(!sound.muted); } }), timers = new Set(), steps = el("div", { class: "steps", "aria-hidden": "true" }, el("i")); root.after(mute);
-  // Shows that there is more, and goes there. A chapter taller than the window is read to its end first.
-  const onto = el("button", { type: "button", class: "onto", "aria-label": "Next slide", hidden: true, onclick: () => { if (active.node.getBoundingClientRect().bottom > innerHeight + 4) scrollBy({ top: innerHeight * 0.8, behavior: calm.matches ? "auto" : "smooth" }); else turn(1); } }); // A line runs around the chevron, down both of its sides, and the two ends meet at the tip when the slide moves on.
-  const side = (k) => `<path class="run" pathLength="1" d="M16 14.8 ${16 + k * 11.45} 6.5 ${16 + k * 16.4} 13.3 16 25.2"/>`;
-  onto.innerHTML = `<svg viewBox="-4 -3 40 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round"><path class="clear" d="M16 14.8 27.45 6.5 32.4 13.3 16 25.2-.4 13.3 4.55 6.5z"/><path class="tip-down" d="m5 12 11 8 11-8"/>${side(1)}${side(-1)}</svg>`;
-  if (stories) { mute.before(onto); root.after(steps); document.documentElement.classList.add("stories"); } if (lively) document.documentElement.classList.add("speaker");
+const paint = (node, col) => { for (const k of ["ground", "text", "hot", "dot"]) node.style.setProperty(`--${k}`, col[k]); node.style.setProperty("--soft", col.soft ?? "80%"); };
+/** Puts a set of colors on the whole page. */
+export const wear = (col) => { paint(document.documentElement, col); document.querySelector("meta[name=theme-color]")?.setAttribute("content", col.ground); };
+/** Every set of colors has its own three notes. */
+export const ring = (sound, name, later = setTimeout) => { const s = SETS.indexOf(name); for (const k of [0, 2, 4]) later(() => sound.play(pitch(s + k - 2), 0.45, "chime"), k * 34); };
+/** The more dots are in the hand, the higher it sounds, and letting go rings out. */
+export const grasp = (sound, n) => { let full = -1; return { more(held) { const k = Math.floor(11 * Math.sqrt(held / n)); if (k !== full) { full = k; sound.play(pitch(k), 0.4, "soft"); } }, release() { if (full >= 0) for (const k of [0, 2, 4]) sound.play(pitch(full + k), 0.5, "chime"); full = -1; } }; };
+/** Puts the button for the sound on the page, and starts the sound when somebody does something. press is told before the button works. */
+export function speaker(root, sound, signal, { lively = true, press = () => {} } = {}) {
+  const says = el("span"), mute = el("button", { type: "button", class: "small mute", hidden: true, onclick: () => { press(); sound.mute(!sound.muted); } }); root.after(mute); if (lively) document.documentElement.classList.add("speaker");
   mute.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M11 5 6.5 9H3v6h3.5L11 19z"/><path class="loud" d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg>'; mute.append(says);
   // With a finger it is there from the start: when something new shows up during a tap, Safari on a phone takes the tap for a look around and drops the click.
   const touch = lively && matchMedia("(pointer: coarse)").matches; sound.onchange = () => { mute.hidden = !touch && !sound.on && !sound.muted; mute.classList.toggle("muted", sound.muted); says.textContent = mute.title = sound.muted ? "Turn the sound on" : "Turn the sound off"; }; sound.onchange();
   // Browsers only allow sound after a click, a key or a finger that lifts, so the first one starts it, whatever it was for.
   for (const type of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(type, (e) => { if (lively && !e.target.closest?.(".mute") && !(type === "pointerdown" && e.pointerType !== "mouse") && !(type === "keydown" && (e.key === "Escape" || e.metaKey || e.ctrlKey))) sound.start(); }, { capture: true, passive: true, signal });
+  return mute;
+}
+
+/** Follows the scroll position, and gives the dots the layout of the chapter in view. inHand says how many calls a number of dots stands for. With stories, a click changes the colors, and there is sound. */
+export function run(chapters, n, root, from, signal, { inHand = (held) => [num(held), held === 1 ? "dot" : "dots"], stories = false, lively = stories, alone = false, film = false, wear: had = {}, sound: given, written = false } = {}) {
+  const canvas = el("canvas", { class: "dots", "aria-hidden": "true" }), ground = el("canvas", { class: "ground", "aria-hidden": "true" }); root.before(ground, canvas);
+  const dots = new Dots(canvas, ground, n, from), tip = el("span", { class: "mark plate tip", role: "status" }); let active = null, layout = null, toy = null, pinned = false;
+  const sound = given ?? new Sound(), mute = speaker(root, sound, signal, { lively, press: () => toy?.stop?.() }), timers = new Set(), steps = el("div", { class: "steps", "aria-hidden": "true" }, el("i"));
+  // Shows that there is more, and goes there. A chapter taller than the window is read to its end first.
+  const onto = el("button", { type: "button", class: "onto", "aria-label": "Next slide", hidden: true, onclick: () => { if (active.node.getBoundingClientRect().bottom > innerHeight + 4) scrollBy({ top: innerHeight * 0.8, behavior: calm.matches ? "auto" : "smooth" }); else turn(1); } }); // A line runs around the chevron, down both of its sides, and the two ends meet at the tip when the slide moves on.
+  const side = (k) => `<path class="run" pathLength="1" d="M16 14.8 ${16 + k * 11.45} 6.5 ${16 + k * 16.4} 13.3 16 25.2"/>`;
+  onto.innerHTML = `<svg viewBox="-4 -3 40 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round"><path class="clear" d="M16 14.8 27.45 6.5 32.4 13.3 16 25.2-.4 13.3 4.55 6.5z"/><path class="tip-down" d="m5 12 11 8 11-8"/>${side(1)}${side(-1)}</svg>`;
+  if (stories) { mute.before(onto); root.after(steps); document.documentElement.classList.add("stories"); }
   const rest = () => { toy?.stop?.(); for (const t of timers) clearTimeout(t); timers.clear(); pinned = false; };
   /** The colors a chapter has on: its own until somebody clicks an empty spot of it, and then the next ones. */
-  const worn = new Map(Object.entries(had)), html = document.documentElement, set = (c) => c.colors?.() ?? COLORS[worn.get(c.id) ?? c.id], paint = (node, col) => { for (const k of ["ground", "text", "hot", "dot"]) node.style.setProperty(`--${k}`, col[k]); node.style.setProperty("--soft", col.soft ?? "80%"); };
-  const wear = (col) => { paint(html, col); document.querySelector("meta[name=theme-color]")?.setAttribute("content", col.ground); };
+  const worn = new Map(Object.entries(had)), html = document.documentElement, set = (c) => c.colors?.() ?? COLORS[worn.get(c.id) ?? c.id];
   for (const c of chapters) { paint(c.node, COLORS[worn.get(c.id) ?? c.id]); if (worn.has(c.id)) c.dress?.(set(c)); }
   const recolor = (x, y) => {
     const c = active, i = chapters.indexOf(c), now = nextSet(c.id, worn.get(c.id), [chapters[i - 1], chapters[i + 1]].map((o) => o && (worn.get(o.id) ?? o.id))); worn.set(c.id, now);
-    const col = set(c), s = SETS.indexOf(now); c.dress?.(col); paint(c.node, col); wear(col); dots.tint(col, x, y); for (const k of [0, 2, 4]) kit.later(() => sound.play(pitch(s + k - 2), 0.45, "chime"), k * 34);
+    const col = set(c); c.dress?.(col); paint(c.node, col); wear(col); dots.tint(col, x, y); ring(sound, now, kit.later);
   };
   // The film turns the page on its own clock, so it can't wait for the browser to say that it moved.
   const jump = (to) => { scrollTo({ top: to, behavior: "instant" }); if (film) pick(); };
@@ -345,10 +357,9 @@ export function run(chapters, n, root, from, signal, { inHand = (held) => [num(h
     dots, sound, point: (hit) => { pinned = false; point(hit); }, pin: (hit) => { pinned = true; point(hit); }, later: (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); }, open: (g) => toy?.open?.(g), again: () => active && show(active, true),
     swap(build) { rest(); active.marks.replaceChildren(); point(null); layout = build(); dots.go(layout, set(active), {}); toy = layout.toy?.(kit) ?? null; const b = active.stage.getBoundingClientRect(), a = active.node.getBoundingClientRect(); dots.swirl(b.left - a.left + b.width / 2, b.top - a.top + b.height / 2, 900); },
   };
-  // The more dots are in the hand, the higher it sounds, and letting go rings out.
-  let full = -1; const release = () => { if (full >= 0) for (const k of [0, 2, 4]) sound.play(pitch(full + k), 0.5, "chime"); full = -1; };
-  const hand = hands(dots, { toy: () => toy, onstart: () => { dots.pointer = null; pinned = false; point(null); }, onend: () => { release(); if (!pinned) point(null); } }, signal);
-  dots.onhold = (g) => { const k = Math.floor(11 * Math.sqrt(g.n / n)); if (k !== full) { full = k; sound.play(pitch(k), 0.4, "soft"); } const [a, b] = inHand(Math.round(g.n * (dots.t.many ?? 1))); point({ g: -1, x: g.x, y: g.y - dots.offset, text: [a, b] }); };
+  const fist = grasp(sound, n);
+  const hand = hands(dots, { toy: () => toy, onstart: () => { dots.pointer = null; pinned = false; point(null); }, onend: () => { fist.release(); if (!pinned) point(null); } }, signal);
+  dots.onhold = (g) => { fist.more(g.n); const [a, b] = inHand(Math.round(g.n * (dots.t.many ?? 1))); point({ g: -1, x: g.x, y: g.y - dots.offset, text: [a, b] }); };
   const probe = (e) => (e.target.closest?.("button, a, summary, .bar, .open") ? null : layout?.at?.(e.clientX, e.clientY - dots.offset));
   // Nothing is placed before the letters have their final size.
   let ready = false, was = scrollY; const pick = () => { if (!ready) return; cancelAnimationFrame(easing); const dy = Math.max(-80, Math.min(80, scrollY - was)), at = active; was = scrollY; const mid = was + innerHeight / 2; let c = chapters[0]; for (const o of chapters) if (top(o) <= mid) c = o; show(c);

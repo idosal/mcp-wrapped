@@ -1,11 +1,13 @@
 // The first slide while the history is still being read. Its year starts as a faint outline, and the calls fly in and write it from left
 // to right, as fast as the reading goes. Its words are there from the start, and a loader stands where the details go. When all of it
-// is in, the same dots are the finished slide. A read that is over right away opens it as always, with the calls in their real order.
+// is in, the same dots are the finished slide, in the colors they were given meanwhile. A click, a drag and the sound do what they do on a slide. A read that is over right away opens it as always, with the calls in their real order.
 import { Dots } from "./dots.js";
-import { el, heavy, made, mount } from "./app.js";
+import { el, grasp, heavy, made, mount, ring, speaker, wear } from "./app.js";
 import { word } from "./layouts.js";
-import { COLORS, num } from "./story.js";
+import { COLORS, nextSet, num } from "./story.js";
 import { hands } from "./hands.js";
+import { Sound } from "./sound.js";
+import { swept } from "./toys.js";
 
 const COUNT = 5200, EMPTY = 0.36, SOON = 3000;
 /** The year when nobody asked for one. In January that is the last one. */
@@ -35,11 +37,11 @@ export function live(root, listen, { reload, at = () => null, crowd, host, year 
   const start = el("button", { type: "button", hidden: true, onclick: () => begin(last.data) }, "Start with what's here"), stage = el("div", { class: "stage" }), rest = el("div", {}, count, loader, how, el("div", { class: "row" }, start));
   const node = el("section", { class: "chapter on set", id: "reading", "aria-labelledby": "reading-h" }, el("div", { class: "copy" }, title, lead, rest), stage);
   root.append(node);
-  for (const k of ["ground", "text", "hot"]) document.documentElement.style.setProperty(`--${k}`, COLORS.cover[k]);
+  let worn = "cover"; wear(COLORS[worn]);
   const canvas = el("canvas", { class: "dots", "aria-hidden": "true" }), ground = el("canvas", { class: "ground", "aria-hidden": "true" }); root.before(ground, canvas);
   const dots = new Dots(canvas, ground, COUNT), over = new AbortController(); let shown = 0, ticking, pouring, part = 0, now = 0, top = 0, low = 0; dots.word = String(year);
   /** The year, in the room above the text. On a phone it takes two lines, as on the first slide. */
-  const measure = () => { const a = node.getBoundingClientRect(), b = stage.getBoundingClientRect(), box = { x: b.left - a.left, y: b.top - a.top, w: Math.max(40, b.width), h: Math.max(40, b.height) }, y = String(year); p = word(COUNT, box, box.h > box.w ? [y.slice(0, 2), y.slice(2)] : [y], heavy); top = Math.min(...p.y); low = Math.max(...p.y); dots.go(fill.place(p), COLORS.cover, {}); };
+  const measure = () => { const a = node.getBoundingClientRect(), b = stage.getBoundingClientRect(), box = { x: b.left - a.left, y: b.top - a.top, w: Math.max(40, b.width), h: Math.max(40, b.height) }, y = String(year), p = word(COUNT, box, box.h > box.w ? [y.slice(0, 2), y.slice(2)] : [y], heavy); top = Math.min(...p.y); low = Math.max(...p.y); dots.go(fill.place(p), COLORS[worn], {}); };
   /** The dots that are due come in from the side, at the height of what they write, a few in every frame. */
   const pour = () => {
     cancelAnimationFrame(pouring); let last = performance.now();
@@ -53,19 +55,21 @@ export function live(root, listen, { reload, at = () => null, crowd, host, year 
   /** The number runs up to the new count instead of jumping. */
   const roll = (to, more) => { cancelAnimationFrame(ticking); const from = shown, t0 = performance.now(); const step = (t) => { const q = quiet.matches ? 1 : Math.min(1, (t - t0) / 650); shown = Math.round(from + (to - from) * (1 - (1 - q) ** 3)); count.replaceChildren(el("b", {}, `${num(shown)} ${shown === 1 ? "call" : "calls"}`), more); if (q < 1) ticking = requestAnimationFrame(step); }; step(t0); };
   const begin = (data) => {
-    if (!node.isConnected) return; over.abort(); cancelAnimationFrame(pouring); cancelAnimationFrame(ticking); removeEventListener("resize", size); removeEventListener("pointermove", point);
+    if (!node.isConnected) return; over.abort(); cancelAnimationFrame(pouring); cancelAnimationFrame(ticking); removeEventListener("resize", size); removeEventListener("pointermove", point); mute.remove();
     node.remove(); ground.remove(); scrollTo(0, 0); const same = fill.in > 0;
     // The words of the slide stay as they are, and only the details come in. An outline that nothing was written on yet fades away.
-    root.classList.add("written"); setTimeout(() => root.classList.remove("written"), 1500); show(data, same ? dots : undefined); dots.stop(); if (same || quiet.matches) canvas.remove(); else { root.before(canvas); requestAnimationFrame(() => canvas.classList.add("going")); setTimeout(() => canvas.remove(), 900); } if (at()) open.go(at());
+    root.classList.add("written"); setTimeout(() => root.classList.remove("written"), 1500); show(data, same ? dots : undefined, { sound, ...(worn !== "cover" && { worn: { cover: worn } }) }); dots.stop(); if (same || quiet.matches) canvas.remove(); else { root.before(canvas); requestAnimationFrame(() => canvas.classList.add("going")); setTimeout(() => canvas.remove(), 900); } if (at()) open.go(at());
   };
   // A comparison takes the place of the page, and gives it back. What comes in meanwhile waits.
-  let away = false, here = null, some = false; const view = { leave() { away = true; open.close(); pill.remove(); scrollTo(0, 0); }, back() { away = false; some = false; show((final ?? whole)?.data ?? here); open.go("card"); } };
-  const show = (data, from) => { here = data; open = mount({ ...data, reload, ...(crowd && { offered: crowd.offered, versus: (d) => crowd.versus(d, view) }) }, root, from); if (final) open.apps(final.data); note(); };
+  let away = false, here = null, some = false, kept = null; const keep = () => ({ worn: open.wear(), sound: open.sound, on: open.sound.on }), view = { leave() { away = true; kept = keep(); open.close(); pill.remove(); scrollTo(0, 0); }, back() { away = false; some = false; show((final ?? whole)?.data ?? here, undefined, kept); open.go("card"); } };
+  const show = (data, from, had) => { here = data; open = mount({ ...data, reload, ...(crowd && { offered: crowd.offered, versus: (d) => crowd.versus(d, view) }) }, root, from, had); if (had?.on) open.sound.start(); if (final) open.apps(final.data); note(); };
   /** While part of it is still coming, a line at the bottom says so, and then offers the rest. */
-  const pill = el("button", { type: "button", class: "small rest", onclick: () => { const at = open.at(); open.close(); pill.remove(); some = false; show((final ?? whole).data); open.go(at); } });
+  const pill = el("button", { type: "button", class: "small rest", onclick: () => { const at = open.at(), had = keep(); open.close(); pill.remove(); some = false; show((final ?? whole).data, undefined, had); open.go(at); } });
   const note = () => { if (away) return; if (whole && !some) return; if (!some) { some = true; document.body.append(pill); } pill.disabled = !whole; pill.textContent = whole ? `All ${num(whole.data.share.calls)} calls are in. Show them` : `Still reading: ${last.total ? Math.floor((last.read / last.total) * 100) : 0}%`; };
-  hands(dots, {}, over.signal);
-  let was = null; const size = () => { dots.resize(); measure(); }, point = (e) => { if (dots.grip || e.pointerType !== "mouse") return (was = null); const dt = was ? (e.timeStamp - was.t) / 1000 : 1; if (dt < 0.004) return; if (dt < 0.12) dots.sweep(was.x, was.y, e.clientX, e.clientY, dt); was = { x: e.clientX, y: e.clientY, t: e.timeStamp }; };
+  const sound = new Sound(), mute = speaker(root, sound, over.signal), toy = swept({ dots, sound }), fist = grasp(sound, COUNT), hand = hands(dots, { toy: () => toy, onend: fist.release }, over.signal); dots.onhold = (g) => fist.more(g.n);
+  node.addEventListener("click", () => {}); // Safari on a phone only sends clicks to something that listens for them itself.
+  addEventListener("click", (e) => { if (e.target.closest?.("button, a, dialog") || hand.used || String(getSelection())) return; dots.splash(e.clientX, e.clientY); worn = nextSet("cover", worn, ["total"]); wear(COLORS[worn]); dots.tint(COLORS[worn], e.clientX, e.clientY); ring(sound, worn); }, { signal: over.signal });
+  let was = null; const size = () => { dots.resize(); measure(); }, point = (e) => { if (dots.grip || e.pointerType !== "mouse") return (was = null); const dt = was ? (e.timeStamp - was.t) / 1000 : 1; if (dt < 0.004) return; if (dt < 0.12) toy.brush(was.x, was.y, e.clientX, e.clientY, dt); was = { x: e.clientX, y: e.clientY, t: e.timeStamp }; };
   addEventListener("resize", size); addEventListener("pointermove", point, { passive: true });
   const say = (head, text) => { ended = true; cancelAnimationFrame(ticking); title.textContent = head; lead.textContent = text; rest.hidden = true; };
   listen((u) => {

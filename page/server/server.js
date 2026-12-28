@@ -16,7 +16,7 @@ import { finished, livePage, make, open, reveal, SITE, summary } from "./make.mj
 // An app can replace the plugin's folder while this runs from it, as Codex does when it starts, and nothing can be started from a folder that is gone.
 try { process.chdir(homedir()); } catch {}
 
-const PAGE = "ui://mcp-wrapped/page.html", version = JSON.parse(readFileSync(new URL("../.claude-plugin/plugin.json", import.meta.url), "utf8")).version;
+const PAGE = "ui://mcp-wrapped/page.html", version = VERSION; // put in by the build, so that the server needs no file for it
 const server = new McpServer({ name: "mcp-wrapped", version }), runs = new Map(), stop = new AbortController();
 const text = (t, more = {}) => ({ content: [{ type: "text", text: t }], ...more });
 const yearOf = (y) => { const now = new Date(); return y ?? (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear()); };
