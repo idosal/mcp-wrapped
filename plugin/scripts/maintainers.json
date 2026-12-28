@@ -1,0 +1,292 @@
+{
+ "000-000-000-000-000": [
+  "Maintainer emeritus"
+ ],
+ "aaronpk": [
+  "Maintainer, Authorization Interest Group"
+ ],
+ "akhilcb": [
+  "Maintainer, Swift SDK"
+ ],
+ "alexhancock": [
+  "Maintainer, Rust SDK and Client Implementor Interest Group"
+ ],
+ "andreyvelich": [
+  "Maintainer, Swift SDK"
+ ],
+ "asklar": [
+  "Maintainer, MCPB"
+ ],
+ "atesgoral": [
+  "Maintainer, Ruby SDK"
+ ],
+ "baxen": [
+  "Maintainer, Rust SDK"
+ ],
+ "benbrandt": [
+  "Maintainer, Client Implementor Interest Group"
+ ],
+ "bhosmer-ant": [
+  "Maintainer emeritus"
+ ],
+ "bobdickinson": [
+  "Maintainer, Inspector and Registry"
+ ],
+ "bolinfest": [
+  "Maintainer, Rust SDK"
+ ],
+ "caitiem20": [
+  "Core maintainer"
+ ],
+ "canarik": [
+  "Maintainer, Swift SDK"
+ ],
+ "carlpeaslee": [
+  "Maintainer emeritus, Swift SDK"
+ ],
+ "chemicl": [
+  "Maintainer, Java SDK"
+ ],
+ "chr-hertel": [
+  "Maintainer, PHP SDK"
+ ],
+ "chughtapan": [
+  "Maintainer, Progressive Disclosure Working Group"
+ ],
+ "clareliguori": [
+  "Core maintainer"
+ ],
+ "cliffhall": [
+  "Community moderator",
+  "Maintainer, Inspector and Reference Servers"
+ ],
+ "codewithkyrian": [
+  "Maintainer, PHP SDK"
+ ],
+ "connor4312": [
+  "Maintainer, Client Implementor Interest Group"
+ ],
+ "d-mcadams": [
+  "Maintainer, Authorization Interest Group"
+ ],
+ "dend": [
+  "Maintainer, C# SDK and Security Interest Group"
+ ],
+ "devcrocod": [
+  "Maintainer, Kotlin SDK"
+ ],
+ "domdomegg": [
+  "Maintainer, MCPB",
+  "Maintainer emeritus, Registry"
+ ],
+ "dsp-ant": [
+  "Lead maintainer",
+  "Maintainer, Server Card Working Group"
+ ],
+ "e5l": [
+  "Maintainer, Kotlin SDK"
+ ],
+ "eiriktsarpalis": [
+  "Maintainer, C# SDK"
+ ],
+ "evalstate": [
+  "Community moderator",
+  "Maintainer, Reference Servers and Transports Working Group"
+ ],
+ "fabpot": [
+  "Maintainer, PHP SDK"
+ ],
+ "felixweinberger": [
+  "Maintainer, Python SDK, TypeScript SDK and Conformance"
+ ],
+ "formulahendry": [
+  "Maintainer, Client Implementor Interest Group"
+ ],
+ "geelen": [
+  "Maintainer, use-mcp"
+ ],
+ "gpeal": [
+  "Maintainer, Client Implementor Interest Group"
+ ],
+ "guglielmo-san": [
+  "Maintainer, Go SDK"
+ ],
+ "halter73": [
+  "Maintainer, C# SDK"
+ ],
+ "htuch": [
+  "Maintainer, Transports Working Group"
+ ],
+ "idosal": [
+  "Maintainer, MCP Apps Working Group"
+ ],
+ "ignatov": [
+  "Maintainer, Kotlin SDK"
+ ],
+ "ihrpr": [
+  "Maintainer emeritus"
+ ],
+ "jamadeo": [
+  "Maintainer, Rust SDK"
+ ],
+ "jba": [
+  "Maintainer, Go SDK"
+ ],
+ "jeanmatthieu": [
+  "Maintainer, Swift SDK"
+ ],
+ "jenn-newton": [
+  "Maintainer, Security Interest Group"
+ ],
+ "jerome3o": [
+  "Maintainer emeritus"
+ ],
+ "joan-anthropic": [
+  "Maintainer, MCPB"
+ ],
+ "jonathanhefner": [
+  "Community moderator",
+  "Maintainer, Ruby SDK, Reference Servers and Transports Working Group"
+ ],
+ "jspahrsummers": [
+  "Maintainer emeritus"
+ ],
+ "kehrlann": [
+  "Maintainer, Java SDK"
+ ],
+ "kkonstantinov": [
+  "Maintainer, TypeScript SDK and Inspector"
+ ],
+ "kludex": [
+  "Maintainer, Python SDK"
+ ],
+ "koic": [
+  "Maintainer, Ruby SDK"
+ ],
+ "kpavlov": [
+  "Maintainer, Kotlin SDK"
+ ],
+ "kurtisvg": [
+  "Core maintainer",
+  "Maintainer, Transports Working Group and Progressive Disclosure Working Group"
+ ],
+ "liady": [
+  "Maintainer, MCP Apps Working Group"
+ ],
+ "localden": [
+  "Lead maintainer"
+ ],
+ "lucabutboring": [
+  "Maintainer, Agents Interest Group"
+ ],
+ "maciej-kisiel": [
+  "Maintainer, Go SDK"
+ ],
+ "markpollack": [
+  "Maintainer, Java SDK"
+ ],
+ "mattt": [
+  "Maintainer emeritus, Swift SDK"
+ ],
+ "mattzcarey": [
+  "Maintainer, TypeScript SDK"
+ ],
+ "maxisbey": [
+  "Maintainer, Python SDK"
+ ],
+ "michaelneale": [
+  "Maintainer, Rust SDK"
+ ],
+ "mikekistler": [
+  "Maintainer, C# SDK"
+ ],
+ "movetz": [
+  "Maintainer emeritus, Swift SDK"
+ ],
+ "msfeldstein": [
+  "Maintainer, Client Implementor Interest Group"
+ ],
+ "nickcoai": [
+  "Core maintainer"
+ ],
+ "nicolas-grekas": [
+  "Maintainer, PHP SDK"
+ ],
+ "nyholm": [
+  "Maintainer, PHP SDK"
+ ],
+ "ochafik": [
+  "Maintainer, TypeScript SDK"
+ ],
+ "olaservo": [
+  "Community moderator",
+  "Maintainer, Inspector and Reference Servers"
+ ],
+ "ololoshechkin": [
+  "Maintainer, Kotlin SDK"
+ ],
+ "pcarleton": [
+  "Core maintainer",
+  "Maintainer, Conformance, Security Interest Group and Authorization Interest Group"
+ ],
+ "pederhp": [
+  "Community moderator",
+  "Maintainer, Financial Services Interest Group"
+ ],
+ "poita": [
+  "Core maintainer",
+  "Maintainer, Agents Interest Group"
+ ],
+ "pronskiy": [
+  "Maintainer, PHP SDK"
+ ],
+ "pwwpche": [
+  "Maintainer emeritus"
+ ],
+ "rdimitrov": [
+  "Maintainer, Registry"
+ ],
+ "sambhav": [
+  "Maintainer, Financial Services Interest Group"
+ ],
+ "sammorrowdrums": [
+  "Maintainer, Server Card Working Group, Progressive Disclosure Working Group and 2 more"
+ ],
+ "sdubov": [
+  "Maintainer, Kotlin SDK"
+ ],
+ "stallent": [
+  "Maintainer emeritus, Swift SDK"
+ ],
+ "stephentoub": [
+  "Maintainer, C# SDK"
+ ],
+ "tadasant": [
+  "Community moderator",
+  "Maintainer, Registry, Reference Servers and Server Card Working Group"
+ ],
+ "tiginamaria": [
+  "Maintainer, Kotlin SDK"
+ ],
+ "tnorimat": [
+  "Maintainer, Conformance"
+ ],
+ "toby": [
+  "Maintainer emeritus, Registry"
+ ],
+ "topherbullock": [
+  "Maintainer, Ruby SDK"
+ ],
+ "tylerleonhardt": [
+  "Maintainer, Client Implementor Interest Group"
+ ],
+ "tzolov": [
+  "Maintainer, Java SDK"
+ ],
+ "varun06": [
+  "Maintainer, Swift SDK"
+ ],
+ "yarolegovich": [
+  "Maintainer, Go SDK"
+ ]
+}

@@ -1,0 +1,55 @@
+{
+  "name": "@idosal/mcp-wrapped",
+  "version": "1.0.2",
+  "description": "Your year in MCP: a page made from the transcripts on your own computer.",
+  "type": "module",
+  "bin": {
+    "mcp-wrapped": "plugin/scripts/cli.mjs"
+  },
+  "files": [
+    "plugin",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "author": "Ido Salomon (https://github.com/idosal)",
+  "homepage": "https://mcpwrapped.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/idosal/mcp-wrapped.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "codex",
+    "wrapped"
+  ],
+  "scripts": {
+    "build": "node page/build.mjs",
+    "maintainers": "node page/maintainers.mjs",
+    "prepublishOnly": "npm run maintainers",
+    "test": "node --test test/*.test.mjs",
+    "dev": "npm run build && wrangler dev --config site/wrangler.jsonc",
+    "deploy": "npm run build && wrangler deploy --config site/wrangler.jsonc",
+    "deploy:live": "npm run build && wrangler deploy --config site/wrangler.jsonc --env live"
+  },
+  "devDependencies": {
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/core": "^2.6.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "wrangler": "^4.177.0",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,43 @@
+name: Test
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "test-${{ github.ref }}", cancel-in-progress: true }
+defaults: { run: { shell: bash } }
+jobs:
+  all:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 7
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: lts/*, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      # What people install is the built page, so it has to come from these sources.
+      - run: git diff --exit-code plugin
+        if: runner.os == 'Linux'
+      - run: node --test test/*.test.mjs
+      # What people do: install the package, run the command, and get a page.
+      - name: Install it and make a page
+        if: always()
+        run: |
+          npm install --global "./$(npm pack --silent)"
+          node test/install.mjs
+  # The oldest Node.js it says it runs on, without anything installed.
+  oldest:
+    name: ${{ matrix.os }}, Node.js 18.17
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 18.17.0 }
+      - run: node --test test/cli.test.mjs test/collect.test.mjs test/features.test.mjs test/packed.test.mjs test/payload.test.mjs

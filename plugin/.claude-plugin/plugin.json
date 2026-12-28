@@ -1,0 +1,10 @@
+{
+  "name": "mcp-wrapped",
+  "version": "1.0.2",
+  "description": "Your year in MCP: a page made from the agent transcripts on your own computer, with a link to share if you want one",
+  "author": { "name": "Ido Salomon", "url": "https://github.com/idosal" },
+  "homepage": "https://mcpwrapped.dev",
+  "repository": "https://github.com/idosal/mcp-wrapped",
+  "license": "MIT",
+  "keywords": ["mcp", "wrapped", "year-in-review", "stats"]
+}

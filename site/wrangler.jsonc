@@ -1,0 +1,24 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "mcp-wrapped",
+  "main": "./src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [{ "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true }],
+  // Without an id, wrangler creates the namespace on the first deploy.
+  "kv_namespaces": [{ "binding": "PAGES" }],
+  "ratelimits": [{ "name": "PUBLISH_LIMIT", "namespace_id": "4201", "simple": { "limit": 6, "period": 60 } }],
+  "observability": { "enabled": true },
+  // The real site. The settings above are for your own copy and for working on it here.
+  "env": {
+    "live": {
+      "name": "mcp-wrapped",
+      "workers_dev": false,
+      "routes": [{ "pattern": "mcpwrapped.dev", "custom_domain": true }, { "pattern": "www.mcpwrapped.dev", "custom_domain": true }],
+      "kv_namespaces": [{ "binding": "PAGES" }],
+      "ratelimits": [{ "name": "PUBLISH_LIMIT", "namespace_id": "4201", "simple": { "limit": 6, "period": 60 } }]
+    }
+  }
+}

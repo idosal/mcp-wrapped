@@ -1,0 +1,42 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mcp-wrapped",
+  "version": "1.0.2",
+  "description": "Your year in MCP: a page made from the agent transcripts on your own computer, with a link to share if you want one",
+  "author": {
+    "name": "Ido Salomon",
+    "url": "https://github.com/idosal"
+  },
+  "homepage": "https://mcpwrapped.dev",
+  "repository": "https://github.com/idosal/mcp-wrapped",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "wrapped",
+    "year-in-review",
+    "stats"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "MCP Wrapped",
+        "shortDescription": "Your year in MCP, as a page in the chat",
+        "longDescription": "Opens a page about your year of MCP use, made from the agent transcripts on your own computer. Every dot on it is a real call. Nothing is put online unless you press Publish on the page.",
+        "developerName": "Ido Salomon",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://mcpwrapped.dev",
+        "defaultPrompt": [
+          "Open my MCP Wrapped"
+        ],
+        "brandColor": "#ff5a1f",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}
