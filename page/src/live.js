@@ -22,6 +22,16 @@ export class Fill {
   set(part) { const to = Math.max(this.in, Math.round(Math.min(1, part) * this.n)), came = this.order.slice(this.in, to); this.in = to; for (const i of came) this.s[i] = this.hot[i] = 1; return came; }
 }
 
+/** Asks for the numbers until they are final. ask(seen) answers with the next ones, or with the ones it was told about when there is nothing new. */
+export async function follow(ask, tell, wait = (ms) => new Promise((r) => setTimeout(r, ms))) {
+  let seen = -1, missed = 0;
+  while (missed < 5) {
+    let u; try { u = await ask(seen); missed = 0; } catch { missed++; await wait(400 * missed); continue; }
+    if (u.k === seen) continue; seen = u.k; tell(u); if (u.done || u.empty || u.stopped) return; // Only a missing answer is worth asking again for, not a page that can't show one.
+  }
+  tell({ stopped: true });
+}
+
 const GB = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(b < 1e10 ? 1 : 0)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`);
 /** What is left, said loosely, since files differ a lot. */
 export const left = (read, total, ms) => { if (ms < 4000 || read < total * 0.12) return ""; const s = ((ms / 1000) * (total - read)) / read; return s < 8 ? "Almost there." : s < 90 ? `About ${Math.ceil(s / 10) * 10} seconds to go.` : `About ${Math.round(s / 60)} minutes to go.`; };

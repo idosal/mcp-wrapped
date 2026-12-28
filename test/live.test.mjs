@@ -9,7 +9,9 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { scan } from "../plugin/scripts/collect.mjs";
+import { scan, summarize, toShare } from "../plugin/scripts/collect.mjs";
+import { together } from "../page/src/app.js";
+import { follow as numbers } from "../page/src/live.js";
 import { livePage } from "../plugin/scripts/make.mjs";
 import { at, claudeCall, claudeResult, codexCall, makeHome } from "./home.mjs";
 
@@ -116,3 +118,15 @@ test("each app's plugin starts the same server, and all versions agree", async (
   }
 });
 test("the skill uses the plugin's server and runs no script", () => { const s = readFileSync(here("../plugin/skills/mcp-wrapped/SKILL.md"), "utf8"); assert.match(s, /`open_wrapped`/); assert.doesNotMatch(s, /Bash|cli\.mjs|CLAUDE_PLUGIN_ROOT/); });
+
+test("a pair of servers with a private one in it has its line on the page, and stays out of what is shared", () => {
+  const day = (d, h) => new Date(2026, 4, d, h).getTime(), of = (other) => { const st = summarize({ calls: [1, 2, 3].flatMap((d) => ["github", other].map((server, i) => ({ t: day(d, 9 + i), server, tool: "list", agent: "codex", session: `s${d}` }))) }, 2026); return { mode: "local", share: toShare(st), local: st, replays: [] }; };
+  assert.deepEqual(together(of("playwright")), ["GitHub + Playwright", "Most often together, in 3 sessions"]);
+  const own = of("acme-payroll"); assert.equal(own.share.pair, null); assert.deepEqual(together(own), ["acme-payroll + GitHub", "Most often together, in 3 sessions"]); assert.equal(together({ mode: "shared", share: own.share }), null);
+});
+test("the page stops asking when it can't show the numbers, and asks again only when no answer came", async () => {
+  let asked = 0; const wait = async () => {}, last = { k: 3, done: true };
+  await assert.rejects(numbers(async (seen) => { if (++asked > 50) throw new Error("it never stops"); return seen === 3 ? { k: 3 } : last; }, () => { throw new Error("no slide"); }, wait), /no slide/); assert.equal(asked, 1);
+  asked = 0; const got = []; await numbers(async () => { if (++asked < 4) throw new Error("no answer"); return last; }, (u) => got.push(u), wait); assert.deepEqual([asked, got], [4, [last]]);
+  asked = 0; got.length = 0; await numbers(async () => { asked++; throw new Error("no answer"); }, (u) => got.push(u), wait); assert.deepEqual([asked, got], [5, [{ stopped: true }]]);
+});

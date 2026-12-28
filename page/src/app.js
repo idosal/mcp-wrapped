@@ -35,6 +35,9 @@ function names(data) {
   return { servers: shown, first: s.first && serverName(s.first.s), newest: s.newest && serverName(s.newest.s), pair: s.pair && [serverName(s.pair.a), serverName(s.pair.b)] };
 }
 
+/** The two servers that were used together most, and how often. What can be shared leaves out a pair with a private server, so the page on this computer has its own count. */
+export function together(data) { const { pair } = names(data); return pair && [`${pair[0]} + ${pair[1]}`, `Most often together, in ${plural((data.local ?? data.share).pair.n, "session")}`]; }
+
 /** What the video shows. It is made to be posted, so it only has names from the public list, and nothing about single contributions or apps. */
 export function forFilm(data, looks = {}) {
   const s = data.share, l = data.local, known = new Map(); let hidden = 0, others = 0; const hide = () => `Private server\u00a0${++hidden}`;
@@ -205,7 +208,7 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
     const share = local && portionOf(data.local.share);
     const facts = [
       shown(s.newest) && [who.newest, `Newest to stick around, since ${date(s.newest.d)}`],
-      who.pair && [`${who.pair[0]} + ${who.pair[1]}`, `Most often together, in ${plural(s.pair.n, "session")}`],
+      together(data),
       reads && [`${reads} reads`, "For every call that changed something"],
       alone && [calls(alone.n), `In a single ${AGENTS[alone.a]} session${alone.of > alone.n / 2 ? `, most of them to ${alone.label}` : ""}`],
       share && [share, `Claude Code's tool calls that went to MCP, ${spans(data.local.share.months)}`],

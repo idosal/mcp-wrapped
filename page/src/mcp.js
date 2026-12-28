@@ -1,10 +1,10 @@
 // The page inside a chat, as an MCP App: it asks the plugin's server for the numbers as they come in.
 import { App } from "@modelcontextprotocol/ext-apps";
 import { el, mount } from "./app.js";
-import { live } from "./live.js";
+import { follow, live } from "./live.js";
 import { crowd } from "./versus.js";
 
-const root = document.getElementById("app"), app = new App({ name: "MCP Wrapped", version: "1.0.4" }, { availableDisplayModes: ["inline", "fullscreen"] }, { autoResize: false });
+const root = document.getElementById("app"), app = new App({ name: "MCP Wrapped", version: "1.0.5" }, { availableDisplayModes: ["inline", "fullscreen"] }, { autoResize: false });
 let year, at = null, begun = false;
 const call = (name, args = {}) => app.callServerTool({ name, arguments: { ...(year && { year }), ...args } });
 
@@ -37,17 +37,10 @@ const begin = () => {
   };
   const read = async ({ share }, more) => { const r = await call("read_public", { year: share.year, ...more }); if (r.isError || !r.structuredContent) throw new Error("no answer"); return r.structuredContent; };
   const all = crowd(root, { offer: (data) => read(data, { offer: true }).then((r) => r.offer), totals: (data) => read(data).then((r) => r.totals) });
-  live(root, async (tell) => {
-    let seen = -1, missed = 0;
-    while (missed < 5) {
-      try {
-        const r = await call("read_wrapped", { seen }), u = r.structuredContent; if (r.isError || !u) throw new Error("no numbers"); missed = 0; if (u.k === seen) continue; seen = u.k; tell({ ...u, data: u.data && { ...u.data, host } });
-        if (u.done && u.summary && can.updateModelContext) app.updateModelContext({ content: [{ type: "text", text: `The user's MCP Wrapped is finished:\n${u.summary}` }] }).catch(() => {});
-        if (u.done || u.empty || u.stopped) return;
-      } catch { missed++; await new Promise((r) => setTimeout(r, 400 * missed)); }
-    }
-    tell({ stopped: true });
-  }, { at: () => at, crowd: all, host, year });
+  live(root, (tell) => follow(async (seen) => { const r = await call("read_wrapped", { seen }), u = r.structuredContent; if (r.isError || !u) throw new Error("no numbers"); return u; }, (u) => {
+    tell({ ...u, data: u.data && { ...u.data, host } });
+    if (u.done && u.summary && can.updateModelContext) app.updateModelContext({ content: [{ type: "text", text: `The user's MCP Wrapped is finished:\n${u.summary}` }] }).catch(() => {});
+  }), { at: () => at, crowd: all, host, year });
 };
 
 // Full screen, and back. Only the app the page is in can do it, so the button is there when it says it can.
