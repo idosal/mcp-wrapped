@@ -1,6 +1,6 @@
 # MCP Wrapped
 
-Your year in MCP: which servers your agents called, when, and how often. It reads the history your AI apps already keep on your computer and turns it into one page, where every dot is a real call.
+Your year in MCP: which servers your agents called, when, and how often. It reads the history your AI apps already keep on your computer and turns it into one page.
 
 >[!NOTE]
 >This is an unofficial community project, not affiliated with MCP.
