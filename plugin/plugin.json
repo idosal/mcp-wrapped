@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "MCP Wrapped",
         "shortDescription": "Your year in MCP, as a page in the chat",
-        "longDescription": "Opens a page about your year of MCP use, made from the agent transcripts on your own computer. Every dot on it is a real call. Nothing is put online unless you press Publish on the page.",
+        "longDescription": "Opens a page about your year of MCP use, made from the agent transcripts on your own computer. Nothing is put online unless you press Publish on the page.",
         "developerName": "Ido Salomon",
         "category": "Productivity",
         "capabilities": [
