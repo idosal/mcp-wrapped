@@ -1,4 +1,5 @@
 // The website: front page, example, preview before publishing, and shared pages.
+import { briefly } from "./briefly.js";
 import { decode, encode, heavy, mount, run } from "./app.js";
 import { duo } from "./duo.js";
 import { TOO_FEW, against } from "./crowd.js";
@@ -27,7 +28,7 @@ async function call(method, path, { body, key } = {}) {
   const out = await r.json().catch(() => ({})); if (!r.ok) throw new Error(out.error ?? "Something broke on our side. Try again in a moment."); return out;
 }
 function copyButton(text, label = "Copy", cls = "quiet") {
-  const b = el("button", { type: "button", class: cls, onclick: async () => { try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Press Ctrl+C"; const s = getSelection(), r = document.createRange(), n = b.parentElement.querySelector("code"); if (n) { r.selectNodeContents(n); s.removeAllRanges(); s.addRange(r); } } setTimeout(() => (b.textContent = label), 1800); } }, label); return b;
+  const b = el("button", { type: "button", class: cls, onclick: async () => { try { await navigator.clipboard.writeText(text); briefly(b, "Copied!"); } catch { briefly(b, "Press Ctrl+C"); const s = getSelection(), r = document.createRange(), n = b.parentElement.querySelector("code"); if (n) { r.selectNodeContents(n); s.removeAllRanges(); s.addRange(r); } } } }, label); return b;
 }
 const cmd = (label, lines) => el("div", { class: "cmd" }, el("b", {}, label), lines.map((t) => el("div", { class: "line" }, el("code", {}, t), copyButton(t))));
 const HOW = [["In any terminal", [RUN]], ["Or as a plugin in Claude Code", [APPS[0].paste]]];
@@ -38,10 +39,10 @@ if (page !== "film") { try { Sound.muted = sessionStorage.getItem("mcp-wrapped:s
 /** Everything it takes to get one, on the first screen: a command to copy, or one press for each app. What to do after it shows up below. */
 function getIt() {
   const then = el("p", { class: "then", role: "status" }), say = (t, long = false) => { then.textContent = t; then.classList.toggle("long", long); };
-  const copy = async (text, where) => { try { await navigator.clipboard.writeText(text); say(`Copied. Paste it in a terminal, and your Wrapped opens${where ? ` in ${where}` : ""}.`); } catch { say(`Copy this and paste it in a terminal: ${text.replace(/\n/g, "; ")}`, true); } };
+  const press = el("span", {}, "Copy"), copy = async (text, where) => { try { await navigator.clipboard.writeText(text); if (!where) briefly(press, "Copied!"); say(`Copied. Paste it in a terminal, and your Wrapped opens${where ? ` in ${where}` : ""}.`); } catch { say(`Copy this and paste it in a terminal: ${text.replace(/\n/g, "; ")}`, true); } };
   const app = (x) => { const pill = x.paste ? el("button", { type: "button", class: "quiet", "aria-label": `Use the MCP App in ${x.app}: copy the command`, onclick: () => copy(x.paste, x.app) }, x.app)
     : el("a", { class: "button quiet", href: x.file ?? x.link, ...(x.file ? { download: "" } : {}), "aria-label": `Use the MCP App in ${x.app}`, onclick: () => say(x.then ?? `Say yes in ${x.app}, then ask: “Open my MCP Wrapped”.`) }, x.app); pill.insertAdjacentHTML("afterbegin", mark(x.app)); return pill; };
-  return el("div", { class: "get" }, el("h2", {}, "Check your year"), el("button", { type: "button", class: "run", "aria-label": `Copy ${RUN}`, onclick: () => copy(RUN) }, el("code", {}, RUN), el("span", {}, "Copy")), el("p", {}, "Or use the MCP App:"), el("div", { class: "apps" }, APPS.map(app)), then);
+  return el("div", { class: "get" }, el("h2", {}, "Check your year"), el("button", { type: "button", class: "run", "aria-label": `Copy ${RUN}`, onclick: () => copy(RUN) }, el("code", {}, RUN), press), el("p", {}, "Or use the MCP App:"), el("div", { class: "apps" }, APPS.map(app)), then);
 }
 
 /** Goes to the comparison with a page, or says how to get there when there is nothing to compare it with yet. */
