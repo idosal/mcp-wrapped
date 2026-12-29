@@ -77,6 +77,9 @@ export const opening = (ch, card) => ({
   show(r) { const a = card.getBoundingClientRect(), b = card.querySelector(".card-disc").getBoundingClientRect(); card.style.clipPath = r === null ? "" : `circle(${r.toFixed(1)}px at ${(b.left + b.width / 2 - a.left).toFixed(1)}px ${(b.top + b.height / 2 - a.top).toFixed(1)}px)`; },
 });
 
+/** Builds one chapter. When something in it breaks, the page goes on without it. */
+export function apart(chapters, build) { const had = chapters.length; try { build(); } catch (e) { for (const c of chapters.splice(had)) c.node.remove(); console.error(e); } }
+
 /** Puts the page together. from: the dots on screen, when there are some already. */
 export function mount(data, root = document.getElementById("app"), from, { worn, sound } = {}) {
   const s = data.share, who = names(data), apps = data.apps ?? data.local?.agents ?? [], local = data.mode === "local", filmed = data.mode === "film", mine = filmed && data.mine, { per, n } = dotCount(s), spelled = n >= 250;
@@ -85,14 +88,14 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
   // In the video the person speaks for themselves.
   const own = (t) => (mine ? t.replace(/\b(y|Y)our\b/g, (_, y) => (y === "Y" ? "My" : "my")) : t), type = { ...archetype(s) }, chapters = [], late = {};
   type.why = own(type.why);
-  const add = (ch, plan, play) => { chapters.push({ ...ch, plan, play }); root.append(ch.node); };
+  const add = (ch, plan, play) => { chapters.push({ ...ch, plan, play }); root.append(ch.node); }, part = (build) => apart(chapters, build);
   /** The label that rides along with a move: a date, and how many calls there were by then. */
   const ride = (ch) => { let was, half = 0; return (x, y, day, part) => { ch.front.classList.toggle("on", x !== null); if (x === null) return; if (day !== was) { was = day; ch.front.replaceChildren(el("b", {}, date(new Date(Date.parse(s.from) + day * 864e5).toISOString().slice(0, 10))), ...(part === undefined ? [] : [` ${num(Math.round(part * s.calls))}`])); half = ch.front.offsetWidth / 2 + 12; } const at = Math.max(half, Math.min(innerWidth - half, x)); ch.front.style.transform = `translate(${at.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`; }; };
   /** Pointing at a line of a list lights up its dots. With press, a line is also a button. */
   const ranks = (rows, cls = "", press) => el("ol", { class: `ranks ${cls} ${rows.length > 4 ? "pairs" : ""}`, style: `--half:${Math.ceil(rows.length / 2)}` }, rows.map((x, i) => { const parts = [el("span", {}, x.label), el("b", {}, num(x.n))]; return el("li", { style: `--w:${Math.round(75 + 50 * Math.sqrt(x.n / Math.max(...rows.map((r) => r.n))))}%`, "data-group": x.g === undefined ? i : x.g }, press && x.top ? el("button", { type: "button", class: "line-button", "aria-pressed": "false", onclick: () => press(i) }, parts) : parts); }));
   const { finger, click } = touching(), calls = (x) => plural(x, "call");
 
-  { // Cover
+  part(() => { // Cover
     const lead = local ? made(data) : data.mode === "example" ? "An example with made-up numbers. Yours is made on your own computer." : "Shared with MCP Wrapped. Numbers and server names only: no prompts, results or file names.";
     const covers = s.from === s.to ? `It covers ${date(s.from)}.` : `It covers ${date(s.from)}${span.late ? ", which has the oldest MCP call " + (local ? "still on this computer," : "on record,") : ""} to ${date(s.to)}.`;
     // The apps keep their history for different lengths of time, so the big ones that start late say so.
@@ -104,22 +107,22 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
     const began = s.first && (local ? !filmed || s.first.s : s.first.s) && [span.late ? " The first server called in that time was " : " The first server called was ", el("b", {}, who.first), s.first.d === s.from ? "." : `, on ${date(s.first.d)}.`];
     const ch = chapter("cover", [head("cover", local ? `Your ${span.title}` : mine ? `My ${span.title}` : span.titled.replace(/^a /, "A "), "h1"), !filmed && el("p", {}, lead), el("div", {}, el("p", {}, covers + starts + lost, began), data.compare && el("div", { class: "row" }, data.compare("quiet")), hint(finger ? "Swipe up to go on. Tap anywhere to change the colors, or hold to gather the dots." : `${click} anywhere to change the colors. Press and hold to gather the dots.`))], !spelled && el("div", { class: "numeral", "aria-hidden": "true" }, span.big));
     ch.node.classList.toggle("brief", !spelled); add(ch, (box) => T.loose(spelled ? L.word(n, box, box.h > box.w && span.big.length > 3 ? [span.big.slice(0, 2), span.big.slice(2)] : [span.big], heavy) : L.disc(n, box)), { days: s.days, front: ride(ch) });
-  }
-  { // Total
+  });
+  part(() => { // Total
     const holds = n > L.PARTICLES ? Math.round(s.calls / L.PARTICLES) : 1;
     const ch = chapter("total", [el("h2", { id: "total-h", "aria-label": `${num(s.calls)} ${s.calls === 1 ? "call to an MCP server" : "calls to MCP servers"}` }, el("span", { class: "huge", "data-full": num(s.calls) }, num(s.calls)), " ", el("span", { class: "after" }, s.calls === 1 ? "call to an MCP server" : "calls to MCP servers")),
       el("p", {}, holds > 1 ? `Each dot is about ${num(holds)} of them.` : dotIs, wide(` ${s.calls === 1 ? "It" : "They"} came from ${plural(s.sessions, "session")} in ${list(s.agents.map((a) => AGENTS[a]))}.`)), s.failed ? el("p", {}, `${s.failed === 1 ? "One" : num(s.failed)} came back with an error, shown `, el("span", { class: "whole" }, "as ", lit(), ".")) : s.calls > 1 && el("p", {}, "Not one came back with an error."), local && !filmed && guessed(data.local) && el("p", {}, guessed(data.local)), s.calls > 40 && hint(`${finger ? "Swipe sideways" : "Swipe"} across the logo to spin it.`, "", wide(` The dots burst apart${s.failed && s.failed < s.calls ? ", and the errors fly to the rim" : ""}.`))]);
     const huge = ch.node.querySelector(".huge");
     add(ch, (box) => T.centrifuge({ ...L.emblem(n, box, s.failed ? Math.max(1, Math.round(s.failed / per)) : 0), big: n > 400 ? 1.9 : 1 }, n, box, { failed: calls(s.failed), worked: calls(s.calls - s.failed) }), { count: (p) => (huge.textContent = num(Math.round(p * s.calls))) });
-  }
-  if (apps.length > 1) { // Agents: a band of the twister each. Only the page on your own computer knows how many calls each one made.
+  });
+  if (apps.length > 1) part(() => { // Agents: a band of the twister each. Only the page on your own computer knows how many calls each one made.
     const rows = apps.map((x) => ({ ...x, label: AGENTS[x.a] })), lead = headline.agents(rows, s.calls);
     const ch = chapter("apps", [head("apps", lead.text), ranks(rows, rows.length > 7 ? "many" : ""), el("p", { class: "wide" }, `${lead.close ? `By ${calls(lead.close)}. ` : ""}The more calls an agent made, the higher up it spins.`)]);
     add(ch, (box) => {
       return T.whirl(L.twister(n, box, rows.map((x) => x.n)), n, (g, x, y) => ({ g, x, y: y - 26, from: box.x, text: [rows[g].label, calls(rows[g].n)] }));
     });
-  }
-  { // Servers
+  });
+  part(() => { // Servers
     const top = who.servers.filter((x) => x.label).slice(0, 8), lead = headline.servers(s, who.servers[0].label && who.servers[0]), most = 120, many = who.servers.length - most + 1;
     // Packing gets slow with hundreds of clusters, so the smallest servers share one.
     const packs = many > 1 ? [...who.servers.slice(0, most - 1), { label: null, many, n: who.servers.slice(most - 1).reduce((a, x) => a + x.n, 0) }] : who.servers;
@@ -142,8 +145,8 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
       const thrown = T.balls({ ...p, at }, n, { plates, open: (g, kit) => (packs[g].top && kit ? inside(p, box, g, kit) : kit?.point(at(p.circles.find((c) => c.i === g).x, p.circles.find((c) => c.i === g).y))), walls: () => ({ x: 0, y: 0, w: innerWidth, h: ch.node.offsetHeight }) });
       return { ...thrown, toy: (kit) => ({ ...thrown.toy(kit), open: (g) => packs[g]?.top && inside(p, box, g, kit) }) };
     });
-  }
-  { // Calendar: a column per day when there are few enough of them, else a column per week.
+  });
+  part(() => { // Calendar: a column per day when there are few enough of them, else a column per week.
     const lead1 = headline.year(s), [ra, rb] = longestRun(s.days), run = s.streak > 2 && !lead1.run ? `, ${s.streak} of them in a row` : "", you = local ? "You used MCP on" : mine ? "I used MCP on" : "MCP was in use on";
     const daily = s.days.length <= 120, size = daily ? 1 : 7, start = Date.parse(s.from), hot = lead1.run ? Math.floor(rb / size) : Math.floor((Date.parse(s.busiest.d) - start) / 864e5 / size), first = lead1.run ? Math.floor(ra / size) : hot, unit = daily ? "day" : "week";
     const day = (i) => new Date(Math.min(Date.parse(s.to), start + i * 864e5)).toISOString().slice(0, 10), bars = Array(Math.ceil(s.days.length / size)).fill(0); s.days.forEach((c, i) => (bars[Math.floor(i / size)] += c));
@@ -166,8 +169,8 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
         stretch: (a, b) => { const m = bars.slice(a, b + 1).reduce((u, v) => u + v, 0), best = m && lead(a, b), from = date(day(a * size)), to = date(day((b + 1) * size - 1)); return { x: box.x + ((a + b + 1) / 2) * p.slot, y: Math.max(base.y - 6, Math.min(...p.tops.slice(a, b + 1)) - 18), text: [from === to ? from : `${from} to ${to}`, `${calls(m)}${best && best.n < m ? `, ${num(best.n)} of them to ${best.label}` : best ? `, all to ${best.label}` : ""}`] }; },
       });
     }, { front: (x, y, part) => ride1(x, y, part === undefined ? 0 : Math.min(s.days.length - 1, Math.floor(part * bars.length) * size)) });
-  }
-  if (timed) { // Clock
+  });
+  if (timed) part(() => { // Clock
     const lead = headline.clock(s), { peak } = lead;
     const ch = chapter("clock", [head("clock", lead.text), el("p", {}, filmed ? (lead.night ? `The busiest hour was ${hour(peak)}, with ${plural(s.hours[peak], "call")}.` : `${plural(s.hours[peak], "call")} started between ${hour(peak)} and ${hour((peak + 1) % 24)}.`) : lead.night ? `${plural(lead.late, "call")} started between midnight and 6 am, local time. The busiest hour was ${hour(peak)}, with ${num(s.hours[peak])}.` : `${plural(s.hours[peak], "call")} started between ${hour(peak)} and ${hour((peak + 1) % 24)}, local time. ${lead.late ? percent(lead.late, timed) : "None"} came between midnight and 6 am.`), hint("Drag it around to hear your day.")]);
     add(ch, (box) => {
@@ -176,8 +179,8 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
       mark(ch, p.cx, p.cy - p.R - 11, "comb"); const box1 = T.musicBox(p, n, { hours: s.hours, ticks, text });
       return { ...box1, at: (x, y) => { const r = Math.hypot(x - p.cx, y - p.cy); if (r > p.R + 10 || r < p.r0 * 0.3) return null; const g = box1.hourAt(x, y); return { g, x: p.cx, y: p.cy, text: text(g) }; } };
     });
-  }
-  const race = data.race ?? (local && data.local.race); if (race && s.calls >= 200) { // Who led when: a river with a band for each server. Only the page on your own computer knows, and the video made from it.
+  });
+  const race = data.race ?? (local && data.local.race); if (race && s.calls >= 200) part(() => { // Who led when: a river with a band for each server. Only the page on your own computer knows, and the video made from it.
     const r = race, led = [...new Set(r.lead.filter((x) => x >= 0))].map((x) => r.rows[x].label), when = (i) => (r.by === "month" ? MONTH[+r.steps[i].slice(5) - 1] : `${+r.steps[i].slice(8)} ${MONTH[+r.steps[i].slice(5, 7) - 1]}`), said = (i) => (r.by === "month" ? when(i) : `week of ${when(i)}`);
     const ch = chapter("river", [head("river", own(headline.race(r))), el("div", {}, el("p", {}, `${filmed ? "" : led.length > 1 ? `${led.length > 6 ? `${led.length} servers` : list(led)} each had the most calls in at least one ${r.by}. ` : ""}Each band is a server, and `, lit(), ` marks the one with the most calls that ${r.by}.`))]);
     add(ch, (box) => {
@@ -189,8 +192,8 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
       const taken = []; for (const { g, i, label } of names) { const w = label.length * 8.6 + 26, x = Math.max(w / 2 + 6, Math.min(p.left + p.wide - w / 2 - 6, mid(i))), y = spot(g, i); if (taken.some((t) => Math.abs(t.x - x) < (t.w + w) / 2 && Math.abs(t.y - y) < 32)) continue; taken.push({ x, y, w }); mark(ch, x, y, "plate", label); }
       return T.currents({ ...p, at: (x, y) => { const g = p.bandAt(x, y), i = Math.max(0, Math.min(p.steps - 1, Math.floor((x - p.left) / p.slot))); return g < 0 || !p.bands[g].n[i] ? null : { g, x: Math.max(90, Math.min(p.left + p.wide - 90, x)), y: p.deep(g, 0, x) - 22, text: [`${p.bands[g].label ?? `${num(r.others)} more servers`}, ${said(i)}`, calls(p.bands[g].n[i])] }; } }, n);
     });
-  }
-  if (s.features.length) { // MCP features: calls that used an app are the big dots in a window made of all the others.
+  });
+  if (s.features.length) part(() => { // MCP features: calls that used an app are the big dots in a window made of all the others.
     const opened = s.features.find((x) => x.f === "apps")?.n ?? 0, top = local && data.local.topApp, extensions = s.features.filter((x) => EXTENSIONS.includes(x.f)), core = s.features.filter((x) => !extensions.includes(x)), rows = (extensions.length ? extensions : core).map((x) => ({ label: FEATURE_TEXT[x.f], n: x.n, g: x.f === "apps" ? 1 : null }));
     const times = (x) => (x === 1 ? "once" : `${num(x)} times`), me = local ? "You" : mine ? "I" : "", use = (what) => (me ? `${me} used ${what}` : `${what} in use`), many = plural(extensions.length, "MCP Extension");
     // Only the page on this computer knows which app each of those calls opened.
@@ -200,8 +203,8 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
       const p = L.pane(n, real ? { ...box, h: box.h - (innerWidth > 600 ? 76 : 58) } : box, opened ? Math.min(n, Math.max(1, Math.round(opened / per))) : 0), { inner: q } = p; if (!opened) return p; real?.place(p);
       return { ...p, ...(real ? { step: real.tick, arrive: real.still, toy: () => ({ close: real.close, get busy() { return real.busy; }, scroll() {}, grab: (x, y, how) => (how === "mouse" || real.busy ? null : { move: (x1, y1) => real.trace(x1 - q.x, y1 - q.y) }) }) } : { toy: ({ sound }) => ({ brush: along(sound, (_, y) => 11 - (11 * (y - p.y0)) / p.h, { voice: "soft" }) }) }), at: (x, y) => { if (x < p.x0 || x > p.x0 + p.w || y < p.y0 || y > p.y0 + p.h) return null; const app = x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h; return app && real ? null : { g: real ? -1 : app ? 1 : 0, x: p.cx, y: p.y0 - 18, text: app ? ["Used an app", calls(opened)] : ["No app", calls(s.calls - opened)] }; } };
     });
-  }
-  { // Extras
+  });
+  part(() => { // Extras
     const rest = weekend(s), top = (local ? data.local : data).longest, shown = (x) => x && (!filmed || x.s), alone = top && s.sessions > 1 && top.n > 20 && top;
     // Only when it is clear for most calls. The clicks, and the calls that could be either, are in neither number.
     const did = local && data.local.effects, reads = did && did.change >= 5 && did.read + did.change > (did.act + did.unknown) && did.read >= 2 * did.change && num(Math.round(did.read / did.change));
@@ -218,8 +221,8 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
     ].filter(Boolean);
     const ch = facts.length && chapter("extras", [el("div", { class: "top" }, head("extras", "Favorites and one-offs"), hint("It's sand. Dig in.")), el("dl", {}, facts.map(([v, k]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))))]);
     if (ch) add(ch, (box) => T.sand(L.pile(n, box), n));
-  }
-  if (s.contributor) { // Contributor: a tree with a branch for each repository, and a bead for each piece of work. A shared page only says that there was some.
+  });
+  if (s.contributor) part(() => { // Contributor: a tree with a branch for each repository, and a bead for each piece of work. A shared page only says that there was some.
     const made = local && data.local.maker;
     // Only GitHub knows about the kinds after the first. What they wrote has the bright color, and what they read or asked has the dark one.
     const KINDS = [["list", "Commits", true], ["pulls", "Pull requests", true], ["reviews", "Reviews", false], ["issues", "Issues", false], ["discussions", "Discussions", false]], held = (r, k) => (k === "list" ? r.n : r[k]?.length ?? 0);
@@ -248,8 +251,8 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
       };
       return plan;
     });
-  }
-  { // Card
+  });
+  part(() => { // Card
     const card = el("div", { class: "card", role: "button", tabindex: "0", "aria-label": `Card: ${type.name}. ${num(s.calls)} calls, ${plural(s.serverCount, "server")}, ${plural(s.activeDays, "active day")}. Press to change its colors.` },
       el("div", { class: "card-ground" }), el("div", { class: `card-top ${badge(s, type) && span.stamp.length > 14 ? "long" : ""}` }, el("span", {}, span.stamp), badge(s, type) && el("span", {}, badge(s, type))), el("div", { class: "card-disc" }),
       el("div", { class: "card-text" }, el("strong", {}, type.name), el("p", {}, type.why), el("div", { class: "card-nums" }, [[num(s.calls), "calls"], [num(s.serverCount), s.serverCount === 1 ? "server" : "servers"], [num(s.activeDays), s.activeDays === 1 ? "day" : "days"]].map(([a, b]) => el("span", {}, el("b", {}, a), b)))));
@@ -278,9 +281,9 @@ export function mount(data, root = document.getElementById("app"), from, { worn,
     } else copy.push(el("p", {}, type.why), el("div", { class: "row" }, data.compare?.(), save, data.mode !== "preview" && !data.compare && el("a", { class: "button quiet", href: "/" }, "Get yours")), dress);
     const ch = chapter("card", copy, card); ch.node.classList.add("last");
     add({ ...ch, colors: skins.worn, stage: card.querySelector(".card-disc") }, (box) => ({ ...L.emblem(n, box, Math.round(who.servers[0].n / per)), toy: skins.toy }), opening(ch, card));
-  }
-  const over = new AbortController(), page = run(chapters, n, root, from, over.signal, { inHand: (held) => T.inHand(held, n, per, s.calls), stories: true, alone: data.mode !== "preview" && !filmed, film: filmed, wear: data.wear ?? worn, sound, written: spelled && from?.word === span.big }); late.bring?.(data);
-  return { chapters, dots: page.dots, apps: (all) => late.bring?.(all), at: page.at, go: page.go, turn: page.turn, leave: (id) => chapters.find((c) => c.id === id).node.classList.add("leaving"), sound: page.sound, wear: page.wear, close() { page.quiet(); over.abort(); page.dots.stop(); late.end?.(); for (const c of chapters) c.node.remove(); } };
+  });
+  const over = new AbortController(), page = run(chapters, n, root, from, over.signal, { inHand: (held) => T.inHand(held, n, per, s.calls), stories: true, alone: data.mode !== "preview" && !filmed, film: filmed, wear: data.wear ?? worn, sound, written: spelled && from?.word === span.big }); apart(chapters, () => late.bring?.(data));
+  return { chapters, dots: page.dots, apps: (all) => apart(chapters, () => late.bring?.(all)), at: page.at, go: page.go, turn: page.turn, leave: (id) => chapters.find((c) => c.id === id)?.node.classList.add("leaving"), sound: page.sound, wear: page.wear, close() { page.quiet(); over.abort(); page.dots.stop(); late.end?.(); for (const c of chapters) c.node.remove(); } };
 }
 
 /** The page that run started, with a way to take it down again. */
@@ -337,7 +340,14 @@ export function run(chapters, n, root, from, signal, { inHand = (held) => [num(h
   const hold = (c) => (c.id === "card" ? 0 : over(c) * wait), offset = (c) => top(c) - scrollY + held;
   const fit = () => { for (const h of root.querySelectorAll(".huge")) { const shown = h.textContent; h.textContent = h.dataset.full ?? shown; h.style.fontSize = "100px"; const room = h.closest(".copy").clientWidth, w = h.getBoundingClientRect().width; h.textContent = shown; h.style.fontSize = `${Math.min(innerHeight * 0.3, 300, (100 * room) / w)}px`; } };
   const show = (c, force) => {
-    if (c === active && !force) return; const still = force || ((film || written) && !active); // A film opens with the dots in place, and scatters them itself. After the loading, the year is there already.
+    if (c === active && !force) return;
+    try { draw(c, force); } catch (e) { // A chapter that can't be drawn makes way for the one after it.
+      console.error(e); if (chapters.length < 2) return; const i = chapters.indexOf(c); chapters.splice(i, 1); c.node.remove(); toy = null; if (active === c) active = null;
+      const next = chapters[i] ?? chapters[i - 1]; if (aim === c) aim = next; show(next);
+    }
+  };
+  const draw = (c, force) => {
+    const still = force || ((film || written) && !active); // A film opens with the dots in place, and scatters them itself. After the loading, the year is there already.
     const sec = c.node.getBoundingClientRect(), b = c.stage.getBoundingClientRect(), before = dots.offset; if (active !== c) held = active ? hold(c) : 0; const shift = active && !force ? before - offset(c) : 0, came = force && c === active ? toy?.itself ?? -1 : -1;
     rest(); c.marks.replaceChildren(); point(null); if (!force) c.node.classList.remove("set", "flagged");
     layout = c.plan({ x: b.left - sec.left, y: b.top - sec.top, w: Math.max(40, b.width), h: Math.max(40, b.height) }); const col = set(c), nth = chapters.indexOf(c); wear(col);

@@ -22,6 +22,3 @@ export function pairSvg(pair) {
   const [a, b] = pair.two, n = Math.max(1, Math.min(PARTICLES, a.calls + b.calls)), [u, v] = pair.names, size = Math.min(44, 900 / Math.max(u.length, v.length)), nums = cardNumbers(pair).map((x) => x.join(" ")).join(", ");
   return frame(words(64, 104, 34, "MCP Wrapped") + words(58, 270, 150, `${pair.alike}%`, "Wrapped Black") + words(62, 340, 58, "alike", "Wrapped Black") + words(64, 440, size, u) + words(64, 440 + size * 1.25, size, `and ${inside(v)}`) + words(64, 566, 28, nums), dots(n, 900, 315, 250, Math.round((n * a.calls) / (a.calls + b.calls))));
 }
-export function siteSvg() {
-  return frame(words(60, 270, 88, "MCP", "Wrapped Black") + words(60, 360, 88, "Wrapped", "Wrapped Black") + words(64, 430, 34, "Your year in MCP,") + words(64, 474, 34, "made on your own computer"), dots(PARTICLES, 900, 315, 250, 343));
-}

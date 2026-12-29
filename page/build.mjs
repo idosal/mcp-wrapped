@@ -31,8 +31,4 @@ writeFileSync(pub + "mona-sans.woff2", font); writeFileSync(pub + "app.css", css
 if (existsSync(at("src/site.js"))) writeFileSync(pub + "app.js", await js("site.js"));
 if (existsSync(at("static"))) for (const f of readdirSync(at("static"))) copyFileSync(at("static/") + f, pub + f);
 writeFileSync(pub + "mcp-wrapped.mcpb", bundle(new URL("../", import.meta.url)));
-// The front page's preview picture never changes, so it is drawn here instead of on the server.
-const { siteSvg } = await import("../site/src/og.js");
-const fonts = ["black", "medium"].map((f) => new Uint8Array(readFileSync(at(`../site/fonts/wrapped-${f}.ttf`))));
-writeFileSync(pub + "og.png", new Resvg(siteSvg(), { font: { fontBuffers: fonts, defaultFontFamily: "Wrapped Medium" } }).render().asPng());
 console.log(`plugin page ${(local.length / 1024).toFixed(0)} KB`);

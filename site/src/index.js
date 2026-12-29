@@ -95,7 +95,7 @@ async function pairPicture(env, ctx, a, b) {
 async function route(request, env, ctx) {
   const url = new URL(request.url), path = url.pathname, get = request.method === "GET" || request.method === "HEAD";
   if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return new Response(null, { status: 308, headers: { ...SAFE, location: url.href } }); }
-  const site = { title: "MCP Wrapped", description: "Your year in MCP: which servers your agents called, when, and how often. Made on your own computer.", image: `${url.origin}/og.png`, url: url.origin + path };
+  const site = { title: "MCP Wrapped", description: "Your year in MCP: which servers your agents called, when, and how often. Made on your own computer.", image: `${url.origin}/og.png?2`, url: url.origin + path };
   if (path === "/api/wrapped" && request.method === "POST") return publish(request, env, url);
   let m = /^\/api\/wrapped\/([a-z2-9]{12})$/.exec(path); if (m && request.method === "DELETE") return unpublish(request, env, m[1]);
   if (m && get) return numbers(env, m[1]);

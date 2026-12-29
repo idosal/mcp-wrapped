@@ -143,8 +143,8 @@ a { color: inherit; text-underline-offset: .2em; }
   .mute { bottom: 14px; } .onto { right: calc(var(--edge) - 12px); bottom: max(10px, env(safe-area-inset-bottom)); width: 48px; height: 48px; } .onto svg { width: 42px; height: 42px; } .has-bar .onto { bottom: calc(var(--bar, 102px) + 6px); }
 }
 @media (max-width: 600px) and (max-height: 600px) { .chapter:is(#features, #maker), .stories .chapter:is(#features, #maker) { grid-template-rows: auto minmax(33svh, 1fr); } .row button, .row .button { font-size: .9em; padding: .5em .95em; } }
-/* On a phone, a line on top shows how far along the page is, and the sound is switched next to it. */
-@media (max-width: 600px) and (pointer: coarse) {
+/* On a phone, and in a window as narrow as one, a line on top shows how far along the page is, and the sound is switched next to it. */
+@media (max-width: 600px) {
   .stories .chapter { padding-top: calc(clamp(16px, 3.4svh, 28px) + 16px); } .stories #features { grid-template-rows: auto minmax(min(38svh, 300px), 1fr); }
   .stories .steps { display: block; position: fixed; z-index: 6; left: var(--edge); right: calc(var(--edge) + 30px); top: calc(max(12px, env(safe-area-inset-top)) + var(--in-top, 0px)); height: 3px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--text) 28%, transparent); pointer-events: none; }
   .steps i { display: block; height: 100%; border-radius: 2px; background: var(--text); transform-origin: left; scale: 0 1; transition: scale .5s cubic-bezier(.2, .8, .2, 1); }
@@ -198,7 +198,7 @@ a { color: inherit; text-underline-offset: .2em; }
 @media (min-width: 601px) and (max-width: 820px) and (min-height: 821px) and (max-height: 900px) { .card { width: 330px; } }
 @media (min-width: 601px) and (max-width: 820px), (min-width: 601px) and (max-height: 640px) { .card-top { gap: 10px; } .card-top span { font-size: .86em; white-space: nowrap; } .card-top.long span { font-size: .74em; } }
 @media (min-width: 821px) and (max-height: 640px) { #maker h2 { font-size: 34px; } #maker .copy p { font-size: 15.5px; line-height: 1.38; } #maker .many li { padding: .06em 0; } .card { width: min(100%, 330px); } }
-@media (max-width: 600px) and (pointer: coarse) { .stories .full, .stories .full:hover { top: calc(max(12px, env(safe-area-inset-top)) - 16px + var(--in-top, 0px)); right: calc(var(--edge) + 21px); } .stories body:has(.full:not([hidden])) .steps { right: calc(var(--edge) + 62px); } }
+@media (max-width: 600px) { .stories .full, .stories .full:hover { top: calc(max(12px, env(safe-area-inset-top)) - 16px + var(--in-top, 0px)); right: calc(var(--edge) + 21px); } .stories body:has(.full:not([hidden])) .steps { right: calc(var(--edge) + 62px); } }
 /* Room for what the app around the page lays over its edges. The dots still fill all of it. */
 .inset .chapter { border: solid transparent; border-width: var(--in-top) var(--in-right) var(--in-bottom) var(--in-left); } .inset .marks { inset: calc(var(--in-top) * -1) calc(var(--in-right) * -1) calc(var(--in-bottom) * -1) calc(var(--in-left) * -1); } .inset :is(.screen, .front) { margin: calc(var(--in-top) * -1) 0 0 calc(var(--in-left) * -1); }
 .inset :is(.mute, .rest, .onto) { margin: 0 var(--in-right) var(--in-bottom) 0; }

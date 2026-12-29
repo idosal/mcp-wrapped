@@ -4,7 +4,7 @@ import { el, mount } from "./app.js";
 import { follow, live } from "./live.js";
 import { crowd } from "./versus.js";
 
-const root = document.getElementById("app"), app = new App({ name: "MCP Wrapped", version: "1.0.5" }, { availableDisplayModes: ["inline", "fullscreen"] }, { autoResize: false });
+const root = document.getElementById("app"), app = new App({ name: "MCP Wrapped", version: "1.0.6" }, { availableDisplayModes: ["inline", "fullscreen"] }, { autoResize: false });
 let year, at = null, begun = false;
 const call = (name, args = {}) => app.callServerTool({ name, arguments: { ...(year && { year }), ...args } });
 

@@ -110,7 +110,7 @@ export async function film(data, { onstart, onprogress, signal } = {}) {
       stopped(); if (broke) throw broke; time = i / FPS;
       // On each beat a note of the year, on each cut a low one, and the page is turned a moment before it so that the new color lands on it.
       const on = Math.floor(time / BEAT + 1e-6); if (on !== beat) { beat = on; const n = notes[on]; if (n != null) page.sound.play(pitch(n), 0.26, on % 2 ? "soft" : "pluck"); if (cut.includes(on)) page.sound.play(pitch([-10, -8, -7, -9][cut.indexOf(on) % 4]), 0.55, "bass"); if (on === beats(count) - 4) for (const k of [-5, 0, 2, 5]) page.sound.play(pitch(k), 0.4, "chime"); }
-      if (next < count && time >= cut[next] * BEAT - 0.32) page.leave(page.chapters[next - 1].id);
+      if (next < count && time >= cut[next] * BEAT - 0.32) page.leave(page.chapters[next - 1]?.id);
       if (next < count && time >= cut[next] * BEAT - 0.2) { page.turn(1); next++; }
       // Dots that have come to rest are drawn again too, since a browser may clear their canvas once it was shown.
       dots.wake(); clock.step((1000 / FPS) * FAST); await paint();

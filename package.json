@@ -1,6 +1,6 @@
 {
   "name": "@idosal/mcp-wrapped",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Your year in MCP: a page made from the transcripts on your own computer.",
   "type": "module",
   "bin": {
